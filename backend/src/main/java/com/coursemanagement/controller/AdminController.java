@@ -2,6 +2,7 @@ package com.coursemanagement.controller;
 
 import com.coursemanagement.dto.UserResponse;
 import com.coursemanagement.dto.InstructorAssignmentRequest;
+import com.coursemanagement.dto.UserRoleRequest;
 import com.coursemanagement.dto.CourseResponse;
 import com.coursemanagement.entity.Course;
 import com.coursemanagement.entity.User;
@@ -48,6 +49,22 @@ public class AdminController {
     public ResponseEntity<UserResponse> toggleUserStatus(@PathVariable Long id) {
         User updated = userService.toggleUserStatus(id);
         return ResponseEntity.ok(new UserResponse(updated));
+    }
+
+    @PutMapping("/users/{id}/role")
+    public ResponseEntity<UserResponse> assignUserRole(
+            @PathVariable Long id,
+            @Valid @RequestBody UserRoleRequest request) {
+        final User.Role role;
+        try {
+            role = User.Role.valueOf(request.getRole().trim().toUpperCase());
+        } catch (IllegalArgumentException ex) {
+            throw new IllegalArgumentException("Role must be STUDENT or INSTRUCTOR");
+        }
+        if (role == User.Role.ADMIN) {
+            throw new IllegalArgumentException("Role must be STUDENT or INSTRUCTOR");
+        }
+        return ResponseEntity.ok(new UserResponse(userService.assignRole(id, role)));
     }
 
     @PutMapping("/courses/{courseId}/instructor")

@@ -73,6 +73,7 @@ export const adminService = {
   getInstructors: () => api.get('/admin/users/role/INSTRUCTOR'),
   getUsersByRole: (role) => api.get(`/admin/users/role/${role}`),
   toggleUserStatus: (userId) => api.put(`/admin/users/${userId}/toggle`),
+  assignUserRole: (userId, role) => api.put(`/admin/users/${userId}/role`, { role }),
 };
 
 export default api;

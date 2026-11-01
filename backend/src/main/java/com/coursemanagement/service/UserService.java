@@ -44,6 +44,15 @@ public class UserService {
         return userRepository.save(user);
     }
 
+    public User assignRole(Long id, User.Role role) {
+        if (role == User.Role.ADMIN) {
+            throw new IllegalArgumentException("Administrator roles cannot be assigned through this endpoint");
+        }
+        User user = getUserById(id);
+        user.setRole(role);
+        return userRepository.save(user);
+    }
+
     public boolean existsByEmail(String email) {
         return userRepository.existsByEmail(email);
     }

@@ -30,6 +30,7 @@ const AdminDashboard = () => {
   const [search, setSearch] = useState('');
   const [togglingId, setTogglingId] = useState(null);
   const [actionError, setActionError] = useState('');
+  const [updatingRoleId, setUpdatingRoleId] = useState(null);
 
   useEffect(() => {
     const fetchUsers = async () => {
@@ -66,6 +67,27 @@ const AdminDashboard = () => {
       setActionError(err.response?.data?.message || 'Failed to update user status.');
     } finally {
       setTogglingId(null);
+    }
+  };
+
+  const handleRoleChange = async (userId, role) => {
+    const user = users.find(currentUser => currentUser.id === userId);
+    if (!user || user.role === role) return;
+
+    const confirmed = window.confirm(
+      `Change ${user.firstName} ${user.lastName}'s role from ${user.role} to ${role}?`
+    );
+    if (!confirmed) return;
+
+    setUpdatingRoleId(userId);
+    setActionError('');
+    try {
+      const res = await adminService.assignUserRole(userId, role);
+      setUsers(prev => prev.map(u => u.id === userId ? { ...u, role: res.data.role } : u));
+    } catch (err) {
+      setActionError(err.response?.data?.message || 'Failed to update user role.');
+    } finally {
+      setUpdatingRoleId(null);
     }
   };
 
@@ -180,9 +202,21 @@ const AdminDashboard = () => {
                     </td>
                     <td style={{ color: 'var(--text-secondary)' }}>{user.email}</td>
                     <td>
-                      <span className={`badge ${roleBadges[user.role] || 'badge--navy'}`}>
-                        {user.role}
-                      </span>
+                      {user.role === 'ADMIN' ? (
+                        <span className={`badge ${roleBadges[user.role]}`}>ADMIN</span>
+                      ) : (
+                        <select
+                          className="form-input"
+                          value={user.role}
+                          onChange={(e) => handleRoleChange(user.id, e.target.value)}
+                          disabled={updatingRoleId === user.id}
+                          aria-label={`Assign role for ${user.email}`}
+                          style={{ minWidth: '125px', padding: '0.35rem 0.5rem' }}
+                        >
+                          <option value="STUDENT">Student</option>
+                          <option value="INSTRUCTOR">Instructor</option>
+                        </select>
+                      )}
                     </td>
                     <td>
                       <span className={`badge ${user.enabled ? 'badge--success' : 'badge--danger'}`}>
