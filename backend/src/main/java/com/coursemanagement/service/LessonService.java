@@ -29,11 +29,11 @@ public class LessonService {
     }
 
     public Optional<Lesson> getLessonById(Long id) {
-        return lessonRepository.findById(id);
+        return lessonRepository.findByIdWithCourse(id);
     }
 
     public Lesson getLessonByIdOrThrow(Long id) {
-        return lessonRepository.findById(id)
+        return lessonRepository.findByIdWithCourse(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Lesson", "id", id));
     }
 

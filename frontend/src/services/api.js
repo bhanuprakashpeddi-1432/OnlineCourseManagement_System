@@ -50,6 +50,9 @@ export const courseService = {
   createCourse: (courseData) => api.post('/courses', courseData),
   updateCourse: (id, courseData) => api.put(`/courses/${id}`, courseData),
   deleteCourse: (id) => api.delete(`/courses/${id}`),
+  getCourseStudents: (id) => api.get(`/courses/${id}/students`),
+  assignInstructor: (courseId, instructorId) =>
+    api.put(`/admin/courses/${courseId}/instructor`, { instructorId }),
   enrollInCourse: (courseId) => api.post(`/courses/${courseId}/enroll`),
   unenrollFromCourse: (courseId) => api.post(`/courses/${courseId}/unenroll`),
 };
@@ -67,9 +70,9 @@ export const lessonService = {
 // ─── Admin Services ───────────────────────────────────────────────────────────
 export const adminService = {
   getAllUsers: () => api.get('/admin/users'),
+  getInstructors: () => api.get('/admin/users/role/INSTRUCTOR'),
   getUsersByRole: (role) => api.get(`/admin/users/role/${role}`),
   toggleUserStatus: (userId) => api.put(`/admin/users/${userId}/toggle`),
 };
 
 export default api;
-

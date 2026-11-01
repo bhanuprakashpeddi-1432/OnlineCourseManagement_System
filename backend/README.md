@@ -29,7 +29,19 @@ This is the backend service for the Online Course Management System built with S
 
 ## Setup Instructions
 
-### 1. Database Setup
+### 1. Configure the environment
+Copy `.env.example` to `.env` and replace `DB_PASSWORD` and `JWT_SECRET` with local values. Spring Boot does not load `.env` files automatically, so export the variables in the same PowerShell terminal used to start Maven:
+
+```powershell
+Get-Content .env | Where-Object { $_ -and $_ -notmatch '^\s*#' } | ForEach-Object {
+    $name, $value = $_ -split '=', 2
+    [Environment]::SetEnvironmentVariable($name.Trim(), $value.Trim(), 'Process')
+}
+```
+
+The supported variables and defaults are documented in `.env.example`.
+
+### 2. Database Setup
 1. Install MySQL and create a database named `coursemanagement`
 2. Update the database credentials in `src/main/resources/application.properties`:
    ```properties
@@ -37,7 +49,7 @@ This is the backend service for the Online Course Management System built with S
    spring.datasource.password=your_password
    ```
 
-### 2. Build and Run
+### 3. Build and Run
 1. Navigate to the backend directory:
    ```bash
    cd backend
@@ -53,7 +65,7 @@ This is the backend service for the Online Course Management System built with S
    mvn spring-boot:run
    ```
 
-The backend will start on http://localhost:8080
+The backend will start on http://localhost:8081
 
 ## API Endpoints
 

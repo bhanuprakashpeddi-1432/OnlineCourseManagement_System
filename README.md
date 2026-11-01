@@ -117,7 +117,7 @@ The application uses these defaults:
 | Port | `3306` |
 | Database | `coursemanagement` |
 | Username | `root` |
-| Backend port | `8080` |
+| Backend port | `8081` |
 
 The database name is also created automatically when the configured MySQL user has permission to create databases. Creating it explicitly makes permission and connection errors easier to diagnose.
 
@@ -149,7 +149,7 @@ From `OnlineCourseManagement_System\backend`:
 Wait until Spring Boot reports that it has started. The API is available at:
 
 ```text
-http://localhost:8080
+http://localhost:8081
 ```
 
 For a clean verification build:
@@ -174,7 +174,7 @@ The browser opens the frontend at:
 http://localhost:3000
 ```
 
-The frontend's `package.json` proxies `/api` calls to `http://localhost:8080`, so no frontend API URL change is required for local development.
+The frontend's `package.json` proxies `/api` calls to `http://localhost:8081`, so no frontend API URL change is required for local development.
 
 ### 6. Verify the complete flow
 
@@ -273,9 +273,9 @@ The frontend production output is written to `frontend\build`.
 
 ### Frontend shows network errors
 
-- Confirm the backend is running on port `8080`.
+- Confirm the backend is running on port `8081`.
 - Open the browser at `http://localhost:3000`, not the backend port.
-- Check that the frontend `proxy` value remains `http://localhost:8080`.
+- Check that the frontend `proxy` value remains `http://localhost:8081`.
 
 ### Demo accounts are missing
 

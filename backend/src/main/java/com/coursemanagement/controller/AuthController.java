@@ -64,7 +64,7 @@ public class AuthController {
                 signUpRequest.getLastName(),
                 signUpRequest.getEmail(),
                 encoder.encode(signUpRequest.getPassword()),
-                signUpRequest.getRole());
+                User.Role.STUDENT);
 
         userService.save(user);
 
@@ -83,4 +83,3 @@ public class AuthController {
         }
     }
 }
-

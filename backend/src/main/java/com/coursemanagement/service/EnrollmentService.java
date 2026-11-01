@@ -25,7 +25,7 @@ public class EnrollmentService {
     }
 
     public List<Enrollment> getEnrollmentsByCourse(Course course) {
-        return enrollmentRepository.findByCourseAndActiveTrue(course);
+        return enrollmentRepository.findActiveByCourseWithStudent(course);
     }
 
     public Enrollment enrollStudent(User student, Course course) {

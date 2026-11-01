@@ -15,6 +15,8 @@ public class CourseResponse {
     private boolean active;
     private int lessonsCount;
     private int enrollmentsCount;
+    private boolean enrolled;
+    private int completionPercentage;
 
     public CourseResponse() {}
 
@@ -26,9 +28,16 @@ public class CourseResponse {
         this.createdAt = course.getCreatedAt();
         this.updatedAt = course.getUpdatedAt();
         this.active = course.isActive();
-        // Avoid lazy loading collections by not accessing them unless needed
-        this.lessonsCount = 0; // Can be set separately if needed
-        this.enrollmentsCount = 0; // Can be set separately if needed
+        this.lessonsCount = course.getLessons().size();
+        this.enrollmentsCount = (int) course.getEnrollments().stream()
+                .filter(com.coursemanagement.entity.Enrollment::isActive)
+                .count();
+    }
+
+    public CourseResponse(Course course, boolean enrolled, int completionPercentage) {
+        this(course);
+        this.enrolled = enrolled;
+        this.completionPercentage = Math.max(0, Math.min(100, completionPercentage));
     }
 
     // Getters and setters
@@ -102,6 +111,22 @@ public class CourseResponse {
 
     public void setEnrollmentsCount(int enrollmentsCount) {
         this.enrollmentsCount = enrollmentsCount;
+    }
+
+    public boolean isEnrolled() {
+        return enrolled;
+    }
+
+    public void setEnrolled(boolean enrolled) {
+        this.enrolled = enrolled;
+    }
+
+    public int getCompletionPercentage() {
+        return completionPercentage;
+    }
+
+    public void setCompletionPercentage(int completionPercentage) {
+        this.completionPercentage = completionPercentage;
     }
 
     // Inner class for instructor information

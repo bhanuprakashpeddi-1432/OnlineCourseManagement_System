@@ -1,15 +1,13 @@
 import React, { useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 
 const Navigation = () => {
   const { currentUser, logout, hasRole } = useAuth();
-  const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const handleLogout = () => {
     logout();
-    navigate('/');
     setMenuOpen(false);
   };
 
@@ -22,90 +20,81 @@ const Navigation = () => {
     : '';
 
   return (
-    <nav className="premium-navbar">
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', maxWidth: '1280px', margin: '0 auto', width: '100%' }}>
+    <nav className="site-navbar">
+      <div className="navbar-inner">
         {/* Brand */}
-        <Link to="/" className="navbar-brand-custom">
-          🎓 LearnHub
+        <Link to="/" className="navbar-brand-link">
+          <div className="brand-mark">LH</div>
+          LearnHub
         </Link>
 
-        {/* Desktop Nav Links */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }} className="desktop-nav">
-          <NavLink to="/" end className={({ isActive }) => `nav-link-custom ${isActive ? 'active' : ''}`}>
+        {/* Nav Links */}
+        <div className="nav-links">
+          <NavLink to="/" end className={({ isActive }) => `nav-link-item ${isActive ? 'active' : ''}`}>
             Home
           </NavLink>
-          <NavLink to="/courses" className={({ isActive }) => `nav-link-custom ${isActive ? 'active' : ''}`}>
+          <NavLink to="/courses" className={({ isActive }) => `nav-link-item ${isActive ? 'active' : ''}`}>
             Courses
           </NavLink>
           {currentUser && (
-            <NavLink to="/dashboard" className={({ isActive }) => `nav-link-custom ${isActive ? 'active' : ''}`}>
+            <NavLink to="/dashboard" className={({ isActive }) => `nav-link-item ${isActive ? 'active' : ''}`}>
               Dashboard
             </NavLink>
           )}
           {hasRole(['INSTRUCTOR', 'ADMIN']) && (
-            <NavLink to="/create-course" className={({ isActive }) => `nav-link-custom ${isActive ? 'active' : ''}`}>
+            <NavLink to="/create-course" className={({ isActive }) => `nav-link-item ${isActive ? 'active' : ''}`}>
               Create Course
             </NavLink>
           )}
           {hasRole(['ADMIN']) && (
-            <NavLink to="/admin" className={({ isActive }) => `nav-link-custom ${isActive ? 'active' : ''}`}>
+            <NavLink to="/admin" className={({ isActive }) => `nav-link-item ${isActive ? 'active' : ''}`}>
               Admin
             </NavLink>
           )}
         </div>
 
         {/* User Controls */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+        <div className="nav-actions">
           {currentUser ? (
             <div style={{ position: 'relative' }}>
               <button
-                className="nav-user-btn"
+                className="nav-user-toggle"
                 onClick={() => setMenuOpen(!menuOpen)}
-                style={{ background: 'transparent', border: '1px solid rgba(255,255,255,0.07)' }}
               >
-                <div className="user-avatar">{initials}</div>
-                <span style={{ fontSize: '0.875rem', fontWeight: 500 }}>{currentUser.firstName}</span>
-                <span style={{ fontSize: '0.75rem', color: 'var(--color-primary-light)', background: 'rgba(139,92,246,0.15)', padding: '0.1rem 0.5rem', borderRadius: '20px' }}>
-                  {roleLabel}
-                </span>
-                <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>▾</span>
+                <div className="avatar">{initials}</div>
+                <span>{currentUser.firstName}</span>
+                <span className="role-chip">{roleLabel}</span>
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" style={{ color: 'var(--text-muted)' }}>
+                  <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
               </button>
 
               {menuOpen && (
-                <div style={{
-                  position: 'absolute', right: 0, top: 'calc(100% + 8px)',
-                  background: 'var(--color-surface)', border: '1px solid var(--color-border)',
-                  borderRadius: 'var(--radius-md)', minWidth: '180px', zIndex: 1001,
-                  boxShadow: 'var(--shadow-lg)', overflow: 'hidden',
-                  animation: 'scaleIn 0.15s var(--ease-spring)'
-                }}>
+                <div className="user-dropdown">
                   <Link
                     to="/dashboard"
                     onClick={() => setMenuOpen(false)}
-                    style={{ display: 'block', padding: '0.75rem 1rem', color: 'var(--text-primary)', textDecoration: 'none', fontSize: '0.875rem', fontWeight: 500 }}
-                    onMouseEnter={e => e.currentTarget.style.background = 'rgba(139,92,246,0.1)'}
-                    onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+                    className="dropdown-link"
                   >
-                    📊 Dashboard
+                    Dashboard
                   </Link>
-                  <div style={{ height: '1px', background: 'var(--color-border)', margin: '0.25rem 0' }} />
+                  <div className="dropdown-divider" />
                   <button
                     onClick={handleLogout}
-                    style={{ width: '100%', padding: '0.75rem 1rem', background: 'transparent', border: 'none', color: 'var(--color-danger)', fontSize: '0.875rem', fontWeight: 500, cursor: 'pointer', textAlign: 'left' }}
-                    onMouseEnter={e => e.currentTarget.style.background = 'rgba(239,68,68,0.08)'}
-                    onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+                    className="dropdown-link dropdown-link--danger"
+                    style={{ width: '100%', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit' }}
                   >
-                    🚪 Sign Out
+                    Sign Out
                   </button>
                 </div>
               )}
             </div>
           ) : (
             <>
-              <Link to="/login" className="btn-premium btn-ghost-premium" style={{ padding: '0.45rem 1.2rem', fontSize: '0.875rem' }}>
+              <Link to="/login" className="btn btn-outline btn-sm">
                 Sign In
               </Link>
-              <Link to="/register" className="btn-premium btn-primary-premium" style={{ padding: '0.45rem 1.2rem', fontSize: '0.875rem' }}>
+              <Link to="/register" className="btn btn-primary btn-sm">
                 Get Started
               </Link>
             </>

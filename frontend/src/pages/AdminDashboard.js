@@ -1,6 +1,27 @@
 import React, { useState, useEffect } from 'react';
 import { adminService } from '../services/api';
 
+const IconUsers = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+  </svg>
+);
+const IconStudents = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+  </svg>
+);
+const IconInstructors = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
+  </svg>
+);
+const IconActive = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+  </svg>
+);
+
 const AdminDashboard = () => {
   const [users, setUsers] = useState([]);
   const [filtered, setFiltered] = useState([]);
@@ -8,6 +29,7 @@ const AdminDashboard = () => {
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [togglingId, setTogglingId] = useState(null);
+  const [actionError, setActionError] = useState('');
 
   useEffect(() => {
     const fetchUsers = async () => {
@@ -41,42 +63,42 @@ const AdminDashboard = () => {
       const res = await adminService.toggleUserStatus(userId);
       setUsers(prev => prev.map(u => u.id === userId ? { ...u, enabled: res.data.enabled } : u));
     } catch (err) {
-      alert('Failed to update user status.');
+      setActionError(err.response?.data?.message || 'Failed to update user status.');
     } finally {
       setTogglingId(null);
     }
   };
 
   const stats = [
-    { icon: '👥', label: 'Total Users', value: users.length, iconClass: 'stat-icon-purple' },
-    { icon: '📚', label: 'Students', value: users.filter(u => u.role === 'STUDENT').length, iconClass: 'stat-icon-cyan' },
-    { icon: '🎓', label: 'Instructors', value: users.filter(u => u.role === 'INSTRUCTOR').length, iconClass: 'stat-icon-green' },
-    { icon: '✅', label: 'Active Users', value: users.filter(u => u.enabled).length, iconClass: 'stat-icon-amber' },
+    { icon: <IconUsers />, label: 'Total Users', value: users.length, cls: 'stat-icon--navy' },
+    { icon: <IconStudents />, label: 'Students', value: users.filter(u => u.role === 'STUDENT').length, cls: 'stat-icon--terra' },
+    { icon: <IconInstructors />, label: 'Instructors', value: users.filter(u => u.role === 'INSTRUCTOR').length, cls: 'stat-icon--sage' },
+    { icon: <IconActive />, label: 'Active Users', value: users.filter(u => u.enabled).length, cls: 'stat-icon--amber' },
   ];
 
-  const roleColors = {
-    ADMIN: 'badge-danger',
-    INSTRUCTOR: 'badge-purple',
-    STUDENT: 'badge-cyan',
+  const roleBadges = {
+    ADMIN: 'badge--danger',
+    INSTRUCTOR: 'badge--terra',
+    STUDENT: 'badge--navy',
   };
 
   const initials = (u) => `${u.firstName?.[0] || ''}${u.lastName?.[0] || ''}`.toUpperCase();
 
   return (
-    <div className="fade-in-up">
+    <div className="slide-in">
       {/* Header */}
       <div className="page-header">
         <h1 className="page-title">
-          Admin <span className="gradient-text">Dashboard</span>
+          Admin <span className="accent">Dashboard</span>
         </h1>
-        <p className="page-subtitle">Manage users, monitor platform activity</p>
+        <p className="page-subtitle">Manage users, roles, and monitor platform activity</p>
       </div>
 
       {/* Stats */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1.25rem', marginBottom: '2.5rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '2.5rem' }}>
         {stats.map((s) => (
           <div key={s.label} className="stat-card">
-            <div className={`stat-icon ${s.iconClass}`}>{s.icon}</div>
+            <div className={`stat-icon ${s.cls}`}>{s.icon}</div>
             <div className="stat-value">{s.value}</div>
             <div className="stat-label">{s.label}</div>
           </div>
@@ -84,33 +106,53 @@ const AdminDashboard = () => {
       </div>
 
       {/* Users Table */}
-      <div className="card-premium" style={{ padding: 0, overflow: 'hidden' }}>
-        <div style={{ padding: '1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid var(--color-border)', flexWrap: 'wrap', gap: '1rem' }}>
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-            👥 All Users
+      <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+        <div style={{
+          padding: '1.25rem 1.5rem',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          borderBottom: '1px solid var(--border-light)',
+          background: 'var(--sand)',
+          flexWrap: 'wrap',
+          gap: '1rem',
+        }}>
+          <h2 className="section-heading" style={{ fontSize: '1rem' }}>
+            User Directory
           </h2>
-          <div className="search-container" style={{ maxWidth: '300px' }}>
-            <span className="search-icon">🔍</span>
+          <div className="search-wrap" style={{ maxWidth: '280px' }}>
+            <span className="search-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+            </span>
             <input
-              type="text" className="search-input"
+              type="text"
+              className="search-field"
               placeholder="Search users..."
-              value={search} onChange={(e) => setSearch(e.target.value)}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
             />
           </div>
         </div>
 
         {loading ? (
-          <div className="spinner-premium">
-            <div className="spinner-ring" />
+          <div className="loading">
+            <div className="loading-ring" />
             <p style={{ color: 'var(--text-muted)' }}>Loading users...</p>
           </div>
         ) : error ? (
-          <div style={{ padding: '2rem' }}>
-            <div className="alert-premium alert-danger-premium">{error}</div>
+          <div style={{ padding: '1.5rem' }}>
+            <div className="alert alert--error">{error}</div>
           </div>
         ) : (
           <div style={{ overflowX: 'auto' }}>
-            <table className="table-premium">
+            {actionError && (
+              <div style={{ padding: '1rem 1.5rem 0' }}>
+                <div className="alert alert--error">{actionError}</div>
+              </div>
+            )}
+            <table className="data-table">
               <thead>
                 <tr>
                   <th>User</th>
@@ -125,25 +167,25 @@ const AdminDashboard = () => {
                   <tr key={user.id}>
                     <td>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                        <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'var(--gradient-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', fontWeight: 700, color: 'white', flexShrink: 0 }}>
+                        <div className="avatar" style={{ width: '34px', height: '34px', fontSize: '0.75rem' }}>
                           {initials(user)}
                         </div>
                         <div>
-                          <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>
+                          <div style={{ fontWeight: 600, fontSize: '0.88rem' }}>
                             {user.firstName} {user.lastName}
                           </div>
-                          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>#{user.id}</div>
+                          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>ID #{user.id}</div>
                         </div>
                       </div>
                     </td>
                     <td style={{ color: 'var(--text-secondary)' }}>{user.email}</td>
                     <td>
-                      <span className={`badge-premium ${roleColors[user.role] || 'badge-purple'}`}>
+                      <span className={`badge ${roleBadges[user.role] || 'badge--navy'}`}>
                         {user.role}
                       </span>
                     </td>
                     <td>
-                      <span className={`badge-premium ${user.enabled ? 'badge-success' : 'badge-danger'}`}>
+                      <span className={`badge ${user.enabled ? 'badge--success' : 'badge--danger'}`}>
                         {user.enabled ? 'Active' : 'Disabled'}
                       </span>
                     </td>
@@ -151,13 +193,9 @@ const AdminDashboard = () => {
                       <button
                         onClick={() => handleToggle(user.id)}
                         disabled={togglingId === user.id}
-                        className={`btn-premium ${user.enabled ? 'btn-danger-premium' : ''}`}
+                        className={`btn btn-sm ${user.enabled ? 'btn-danger' : 'btn-success'}`}
                         style={{
-                          padding: '0.35rem 0.9rem',
-                          fontSize: '0.8rem',
-                          background: !user.enabled ? 'rgba(16,185,129,0.15)' : undefined,
-                          color: !user.enabled ? 'var(--color-success)' : undefined,
-                          border: !user.enabled ? '1px solid rgba(16,185,129,0.3)' : undefined,
+                          minWidth: '78px',
                           opacity: togglingId === user.id ? 0.6 : 1,
                         }}
                       >
@@ -170,8 +208,13 @@ const AdminDashboard = () => {
             </table>
             {filtered.length === 0 && (
               <div className="empty-state" style={{ padding: '3rem 2rem' }}>
-                <div className="empty-state-icon">🔭</div>
+                <div className="empty-state-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                  </svg>
+                </div>
                 <div className="empty-state-title">No users found</div>
+                <div className="empty-state-text">No users match your query "{search}".</div>
               </div>
             )}
           </div>

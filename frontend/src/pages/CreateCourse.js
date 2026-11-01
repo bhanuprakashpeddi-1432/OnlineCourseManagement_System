@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Container, Row, Col, Card, Form, Button, Alert } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import { courseService } from '../services/api';
 
@@ -35,66 +34,79 @@ const CreateCourse = () => {
   };
 
   return (
-    <Container>
-      <Row className="justify-content-center">
-        <Col md={8} lg={6}>
-          <Card>
-            <Card.Body>
-              <h2 className="text-center mb-4">Create New Course</h2>
-              
-              {error && <Alert variant="danger">{error}</Alert>}
-              
-              <Form onSubmit={handleSubmit}>
-                <Form.Group className="mb-3">
-                  <Form.Label>Course Title</Form.Label>
-                  <Form.Control
-                    type="text"
-                    name="title"
-                    value={formData.title}
-                    onChange={handleChange}
-                    required
-                    maxLength={100}
-                  />
-                </Form.Group>
-                
-                <Form.Group className="mb-4">
-                  <Form.Label>Course Description</Form.Label>
-                  <Form.Control
-                    as="textarea"
-                    rows={4}
-                    name="description"
-                    value={formData.description}
-                    onChange={handleChange}
-                    required
-                    maxLength={1000}
-                  />
-                  <Form.Text className="text-muted">
-                    Provide a detailed description of what students will learn in this course.
-                  </Form.Text>
-                </Form.Group>
-                
-                <div className="d-grid gap-2">
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    disabled={loading}
-                  >
-                    {loading ? 'Creating Course...' : 'Create Course'}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline-secondary"
-                    onClick={() => navigate('/dashboard')}
-                  >
-                    Cancel
-                  </Button>
-                </div>
-              </Form>
-            </Card.Body>
-          </Card>
-        </Col>
-      </Row>
-    </Container>
+    <div style={{
+      minHeight: 'calc(100vh - 64px - 5rem)',
+      display: 'flex',
+      alignItems: 'flex-start',
+      justifyContent: 'center',
+      paddingTop: '2rem',
+    }}>
+      <div style={{ width: '100%', maxWidth: '560px' }} className="slide-in">
+        <h1 className="page-title" style={{ textAlign: 'center', marginBottom: '2rem' }}>Create New Course</h1>
+
+        <div className="form-panel">
+          {error && (
+            <div className="alert alert--error" style={{ marginBottom: '1.25rem' }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
+              </svg>
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit}>
+            <div className="form-group">
+              <label className="form-label">Course Title</label>
+              <input
+                type="text"
+                name="title"
+                className="form-input"
+                value={formData.title}
+                onChange={handleChange}
+                required
+                maxLength={100}
+                placeholder="e.g., Introduction to Web Development"
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Course Description</label>
+              <textarea
+                name="description"
+                className="form-input"
+                rows={5}
+                value={formData.description}
+                onChange={handleChange}
+                required
+                maxLength={1000}
+                placeholder="Describe what students will learn in this course..."
+              />
+              <p className="form-hint">
+                Provide a detailed description of what students will learn in this course.
+              </p>
+            </div>
+
+            <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.5rem' }}>
+              <button
+                type="submit"
+                className="btn btn-primary btn-block"
+                disabled={loading}
+                style={{ opacity: loading ? 0.7 : 1 }}
+              >
+                {loading ? 'Creating Course...' : 'Create Course'}
+              </button>
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={() => navigate('/dashboard')}
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
   );
 };
 

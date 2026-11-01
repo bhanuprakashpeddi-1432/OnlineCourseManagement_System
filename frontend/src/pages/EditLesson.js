@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Container, Row, Col, Card, Form, Button, Alert, Spinner } from 'react-bootstrap';
 import { useParams, useNavigate } from 'react-router-dom';
 import { lessonService } from '../services/api';
 
@@ -25,7 +24,7 @@ const EditLesson = () => {
           title: lesson.title || '',
           content: lesson.content || '',
           videoUrl: lesson.videoUrl || '',
-          order: lesson.order || ''
+          order: lesson.order !== null && lesson.order !== undefined ? lesson.order : ''
         });
         setError('');
       } else {
@@ -58,12 +57,10 @@ const EditLesson = () => {
     try {
       const lessonData = {
         ...formData,
-        order: formData.order ? parseInt(formData.order) : null
+        order: formData.order ? parseInt(formData.order, 10) : null
       };
       
-      console.log('Updating lesson with data:', lessonData);
-      const response = await lessonService.updateLesson(id, lessonData);
-      console.log('Lesson updated successfully:', response.data);
+      await lessonService.updateLesson(id, lessonData);
       navigate(`/lesson/${id}`);
     } catch (error) {
       console.error('Failed to update lesson:', error);
@@ -75,93 +72,110 @@ const EditLesson = () => {
 
   if (fetchLoading) {
     return (
-      <Container>
-        <div className="text-center">
-          <Spinner animation="border" />
-          <p>Loading lesson details...</p>
-        </div>
-      </Container>
+      <div className="loading">
+        <div className="loading-ring" />
+        <p style={{ color: 'var(--text-muted)' }}>Loading lesson details...</p>
+      </div>
     );
   }
 
   return (
-    <Container>
-      <Row className="justify-content-center">
-        <Col md={8} lg={6}>
-          <Card>
-            <Card.Body>
-              <h2 className="text-center mb-4">Edit Lesson</h2>
-              
-              {error && <Alert variant="danger">{error}</Alert>}
-              
-              <Form onSubmit={handleSubmit}>
-                <Form.Group className="mb-3">
-                  <Form.Label>Lesson Title</Form.Label>
-                  <Form.Control
-                    type="text"
-                    name="title"
-                    value={formData.title}
-                    onChange={handleChange}
-                    required
-                  />
-                </Form.Group>
-                
-                <Form.Group className="mb-3">
-                  <Form.Label>Lesson Order (Optional)</Form.Label>
-                  <Form.Control
-                    type="number"
-                    name="order"
-                    value={formData.order}
-                    onChange={handleChange}
-                    min="1"
-                  />
-                </Form.Group>
-                
-                <Form.Group className="mb-3">
-                  <Form.Label>Video URL (Optional)</Form.Label>
-                  <Form.Control
-                    type="url"
-                    name="videoUrl"
-                    value={formData.videoUrl}
-                    onChange={handleChange}
-                    placeholder="https://example.com/video"
-                  />
-                </Form.Group>
-                
-                <Form.Group className="mb-4">
-                  <Form.Label>Lesson Content</Form.Label>
-                  <Form.Control
-                    as="textarea"
-                    rows={6}
-                    name="content"
-                    value={formData.content}
-                    onChange={handleChange}
-                    placeholder="Enter the lesson content, instructions, or description..."
-                  />
-                </Form.Group>
-                
-                <div className="d-grid gap-2">
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    disabled={loading}
-                  >
-                    {loading ? 'Updating Lesson...' : 'Update Lesson'}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline-secondary"
-                    onClick={() => navigate(`/lesson/${id}`)}
-                  >
-                    Cancel
-                  </Button>
-                </div>
-              </Form>
-            </Card.Body>
-          </Card>
-        </Col>
-      </Row>
-    </Container>
+    <div style={{
+      minHeight: 'calc(100vh - 64px - 5rem)',
+      display: 'flex',
+      alignItems: 'flex-start',
+      justifyContent: 'center',
+      paddingTop: '2rem',
+    }}>
+      <div style={{ width: '100%', maxWidth: '560px' }} className="slide-in">
+        <h1 className="page-title" style={{ textAlign: 'center', marginBottom: '2rem' }}>Edit Lesson</h1>
+
+        <div className="form-panel">
+          {error && (
+            <div className="alert alert--error" style={{ marginBottom: '1.25rem' }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
+              </svg>
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit}>
+            <div className="form-group">
+              <label className="form-label">Lesson Title</label>
+              <input
+                type="text"
+                name="title"
+                className="form-input"
+                value={formData.title}
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Lesson Order (Optional)</label>
+              <input
+                type="number"
+                name="order"
+                className="form-input"
+                value={formData.order}
+                onChange={handleChange}
+                min="1"
+              />
+              <p className="form-hint">
+                Specify the order of this lesson in the course (e.g., 1, 2, 3...).
+              </p>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Video URL (Optional)</label>
+              <input
+                type="url"
+                name="videoUrl"
+                className="form-input"
+                value={formData.videoUrl}
+                onChange={handleChange}
+                placeholder="https://example.com/video"
+              />
+              <p className="form-hint">
+                Provide a URL to an embedded video (YouTube, Vimeo, etc.).
+              </p>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Lesson Content</label>
+              <textarea
+                name="content"
+                className="form-input"
+                rows={7}
+                value={formData.content}
+                onChange={handleChange}
+                placeholder="Enter the lesson content, instructions, or description..."
+              />
+            </div>
+
+            <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.5rem' }}>
+              <button
+                type="submit"
+                className="btn btn-primary btn-block"
+                disabled={loading}
+                style={{ opacity: loading ? 0.7 : 1 }}
+              >
+                {loading ? 'Updating Lesson...' : 'Update Lesson'}
+              </button>
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={() => navigate(`/lesson/${id}`)}
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
   );
 };
 

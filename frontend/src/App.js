@@ -25,6 +25,18 @@ const ScrollToTop = () => {
   return null;
 };
 
+const NotFound = () => (
+  <div className="empty-state">
+    <div className="empty-state-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+    </div>
+    <div className="empty-state-title">Page not found</div>
+    <div className="empty-state-text">The page you requested does not exist.</div>
+  </div>
+);
+
 function AppRoutes() {
   return (
     <AuthProvider>
@@ -86,13 +98,14 @@ function AppRoutes() {
                 <AdminDashboard />
               </ProtectedRoute>
             } />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </div>
 
-        <footer className="footer">
-          <div className="footer-content">
-            <p className="footer-brand">🎓 LearnHub</p>
-            <p className="footer-copy">© 2025 Online Course Management System. All rights reserved.</p>
+        <footer className="site-footer">
+          <div className="footer-inner">
+            <span className="footer-brand">LearnHub</span>
+            <span className="footer-copy">&copy; 2025 Online Course Management System. All rights reserved.</span>
           </div>
         </footer>
       </div>
@@ -109,4 +122,3 @@ function App() {
 }
 
 export default App;
-

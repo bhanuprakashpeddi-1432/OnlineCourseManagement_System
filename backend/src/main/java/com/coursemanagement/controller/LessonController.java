@@ -1,4 +1,4 @@
-﻿package com.coursemanagement.controller;
+package com.coursemanagement.controller;
 
 import com.coursemanagement.dto.LessonRequest;
 import com.coursemanagement.dto.LessonResponse;
@@ -8,11 +8,13 @@ import com.coursemanagement.entity.User;
 import com.coursemanagement.service.CourseService;
 import com.coursemanagement.service.LessonService;
 import com.coursemanagement.service.ProgressService;
+import com.coursemanagement.service.EnrollmentService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -25,14 +27,18 @@ public class LessonController {
     private final LessonService lessonService;
     private final CourseService courseService;
     private final ProgressService progressService;
+    private final EnrollmentService enrollmentService;
 
-    public LessonController(LessonService lessonService, CourseService courseService, ProgressService progressService) {
+    public LessonController(LessonService lessonService, CourseService courseService,
+                            ProgressService progressService, EnrollmentService enrollmentService) {
         this.lessonService = lessonService;
         this.courseService = courseService;
         this.progressService = progressService;
+        this.enrollmentService = enrollmentService;
     }
 
     @GetMapping("/course/{courseId}")
+    @Transactional(readOnly = true)
     public ResponseEntity<List<LessonResponse>> getLessonsByCourse(@PathVariable Long courseId) {
         List<LessonResponse> lessonResponses = lessonService.getLessonsByCourseId(courseId).stream()
                 .map(LessonResponse::new)
@@ -41,9 +47,15 @@ public class LessonController {
     }
 
     @GetMapping("/{id}")
+    @Transactional
     public ResponseEntity<LessonResponse> getLessonById(@PathVariable Long id, Authentication authentication) {
         Lesson lesson = lessonService.getLessonByIdOrThrow(id);
         User user = (User) authentication.getPrincipal();
+
+        if (user.getRole() == User.Role.STUDENT
+                && !enrollmentService.isStudentEnrolled(user, lesson.getCourse())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
 
         if (user.getRole() == User.Role.STUDENT) {
             progressService.updateLastAccessed(user, lesson);
@@ -54,6 +66,7 @@ public class LessonController {
 
     @PostMapping("/course/{courseId}")
     @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
+    @Transactional
     public ResponseEntity<LessonResponse> createLesson(@PathVariable Long courseId,
                                                        @Valid @RequestBody LessonRequest lessonRequest,
                                                        Authentication authentication) {
@@ -74,6 +87,7 @@ public class LessonController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
+    @Transactional
     public ResponseEntity<LessonResponse> updateLesson(@PathVariable Long id,
                                                        @Valid @RequestBody LessonRequest lessonRequest,
                                                        Authentication authentication) {
@@ -112,6 +126,9 @@ public class LessonController {
     public ResponseEntity<Void> markLessonAsCompleted(@PathVariable Long lessonId, Authentication authentication) {
         User user = (User) authentication.getPrincipal();
         Lesson lesson = lessonService.getLessonByIdOrThrow(lessonId);
+        if (!enrollmentService.isStudentEnrolled(user, lesson.getCourse())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
         progressService.markLessonAsCompleted(user, lesson);
         return ResponseEntity.ok().build();
     }

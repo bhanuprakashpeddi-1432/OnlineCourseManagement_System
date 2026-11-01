@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Container, Row, Col, Card, Button, Spinner, Alert, ListGroup } from 'react-bootstrap';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { courseService, lessonService } from '../services/api';
+import { courseService, lessonService, adminService } from '../services/api';
 
 const CourseDetail = () => {
   const { id } = useParams();
@@ -12,6 +11,13 @@ const CourseDetail = () => {
   const [lessons, setLessons] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [actionError, setActionError] = useState('');
+  const [actionLoading, setActionLoading] = useState(false);
+  const [students, setStudents] = useState([]);
+  const [studentsLoading, setStudentsLoading] = useState(false);
+  const [showStudents, setShowStudents] = useState(false);
+  const [instructors, setInstructors] = useState([]);
+  const [selectedInstructor, setSelectedInstructor] = useState('');
 
   const fetchCourseDetails = useCallback(async () => {
     try {
@@ -40,23 +46,31 @@ const CourseDetail = () => {
   }, [fetchCourseDetails]);
 
   const handleEnroll = async () => {
+    setActionLoading(true);
+    setActionError('');
     try {
       await courseService.enrollInCourse(id);
-      alert('Successfully enrolled in the course!');
+      setCourse(previous => ({ ...previous, enrolled: true }));
       navigate('/dashboard');
     } catch (error) {
-      alert(error.response?.data || 'Failed to enroll in course');
+      setActionError(error.response?.data?.message || error.response?.data || 'Failed to enroll in course');
+    } finally {
+      setActionLoading(false);
     }
   };
 
   const handleUnenroll = async () => {
     if (window.confirm('Are you sure you want to unenroll from this course?')) {
+      setActionLoading(true);
+      setActionError('');
       try {
         await courseService.unenrollFromCourse(id);
-        alert('Successfully unenrolled from the course');
+        setCourse(previous => ({ ...previous, enrolled: false }));
         navigate('/dashboard');
       } catch (error) {
-        alert(error.response?.data || 'Failed to unenroll from course');
+        setActionError(error.response?.data?.message || error.response?.data || 'Failed to unenroll from course');
+      } finally {
+        setActionLoading(false);
       }
     }
   };
@@ -64,13 +78,11 @@ const CourseDetail = () => {
   const handleDeleteCourse = async () => {
     if (window.confirm('Are you sure you want to delete this course? This action cannot be undone.')) {
       try {
-        console.log('Deleting course with ID:', id);
         await courseService.deleteCourse(id);
-        alert('Course deleted successfully');
         navigate('/dashboard');
       } catch (error) {
         console.error('Failed to delete course:', error);
-        alert(error.response?.data?.message || error.message || 'Failed to delete course');
+        setActionError(error.response?.data?.message || error.message || 'Failed to delete course');
       }
     }
   };
@@ -78,34 +90,66 @@ const CourseDetail = () => {
   const handleDeleteLesson = async (lessonId, lessonTitle) => {
     if (window.confirm(`Are you sure you want to delete the lesson "${lessonTitle}"? This action cannot be undone.`)) {
       try {
-        console.log('Deleting lesson with ID:', lessonId);
         await lessonService.deleteLesson(lessonId);
-        alert('Lesson deleted successfully');
         // Refresh the course details to update the lessons list
         fetchCourseDetails();
       } catch (error) {
         console.error('Failed to delete lesson:', error);
-        alert(error.response?.data?.message || error.message || 'Failed to delete lesson');
+        setActionError(error.response?.data?.message || error.message || 'Failed to delete lesson');
       }
     }
   };
 
+  const handleShowStudents = async () => {
+    if (showStudents) {
+      setShowStudents(false);
+      return;
+    }
+    setStudentsLoading(true);
+    setActionError('');
+    try {
+      const response = await courseService.getCourseStudents(id);
+      setStudents(response.data);
+      setShowStudents(true);
+    } catch (error) {
+      setActionError(error.response?.data?.message || 'Failed to load enrolled students');
+    } finally {
+      setStudentsLoading(false);
+    }
+  };
+
+  const handleAssignInstructor = async (event) => {
+    const instructorId = event.target.value;
+    setSelectedInstructor(instructorId);
+    if (!instructorId) return;
+    try {
+      const response = await courseService.assignInstructor(id, Number(instructorId));
+      setCourse(response.data);
+    } catch (error) {
+      setActionError(error.response?.data?.message || 'Failed to assign instructor');
+    }
+  };
+
+  useEffect(() => {
+    if (currentUser?.role === 'ADMIN') {
+      adminService.getInstructors()
+        .then(response => setInstructors(response.data))
+        .catch(error => setActionError(error.response?.data?.message || 'Failed to load instructors'));
+    }
+  }, [currentUser?.role]);
+
   if (loading) {
     return (
-      <Container>
-        <div className="text-center">
-          <Spinner animation="border" />
-          <p>Loading course details...</p>
-        </div>
-      </Container>
+      <div className="loading">
+        <div className="loading-ring" />
+        <p style={{ color: 'var(--text-muted)' }}>Loading course details...</p>
+      </div>
     );
   }
 
   if (error || !course) {
     return (
-      <Container>
-        <Alert variant="danger">{error || 'Course not found'}</Alert>
-      </Container>
+      <div className="alert alert--error">{error || 'Course not found'}</div>
     );
   }
 
@@ -113,138 +157,153 @@ const CourseDetail = () => {
     (course.instructor.id === currentUser.id || hasRole(['ADMIN']));
 
   return (
-    <Container>
-      <Row className="mb-4">
-        <Col>
-          <div className="d-flex justify-content-between align-items-start">
-            <div>
-              <h1>{course.title}</h1>
-              <p className="lead">{course.description}</p>
-              <p>
-                <strong>Instructor:</strong> {course.instructor.firstName} {course.instructor.lastName}
-              </p>
-            </div>
-            <div>
-              {isInstructor && (
-                <div className="d-grid gap-2">
-                  <Button as={Link} to={`/edit-course/${course.id}`} variant="outline-primary">
-                    Edit Course
-                  </Button>
-                  <Button 
-                    as={Link} 
-                    to={`/course/${course.id}/create-lesson`} 
-                    variant="success"
-                  >
-                    Add Lesson
-                  </Button>
-                  <Button onClick={handleDeleteCourse} variant="danger">
-                    Delete Course
-                  </Button>
-                </div>
-              )}
-              
-              {hasRole(['STUDENT']) && !isInstructor && (
-                <div className="d-grid gap-2">
-                  <Button onClick={handleEnroll} variant="primary">
-                    Enroll in Course
-                  </Button>
-                  <Button onClick={handleUnenroll} variant="outline-danger">
-                    Unenroll
-                  </Button>
-                </div>
-              )}
+    <div className="slide-in">
+      {actionError && <div className="alert alert--error" style={{ marginBottom: '1.25rem' }}>{actionError}</div>}
+
+      {/* Course Header */}
+      <div className="course-detail-header" style={{ marginBottom: '2rem' }}>
+        <div style={{ flex: 1 }}>
+          <h1 className="page-title" style={{ marginBottom: '0.6rem' }}>{course.title}</h1>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', lineHeight: 1.7, marginBottom: '0.85rem' }}>
+            {course.description}
+          </p>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+            <div className="course-info-label">Instructor</div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <div className="avatar" style={{ width: '24px', height: '24px', fontSize: '0.6rem' }}>
+                {course.instructor.firstName?.[0] || 'I'}
+              </div>
+              <span style={{ fontWeight: 500, fontSize: '0.9rem' }}>
+                {course.instructor.firstName} {course.instructor.lastName}
+              </span>
             </div>
           </div>
-        </Col>
-      </Row>
+        </div>
 
-      <Row>
-        <Col>
-          <Card>
-            <Card.Header className="d-flex justify-content-between align-items-center">
-              <h3>Course Lessons</h3>
-              {isInstructor && (
-                <Button 
-                  as={Link} 
-                  to={`/course/${course.id}/create-lesson`} 
-                  variant="primary"
-                  size="sm"
-                >
-                  Add New Lesson
-                </Button>
-              )}
-            </Card.Header>
-            <Card.Body>
-              {!Array.isArray(lessons) || lessons.length === 0 ? (
-                <Alert variant="info">
-                  No lessons available in this course yet.
-                  {isInstructor && (
-                    <> <Alert.Link as={Link} to={`/course/${course.id}/create-lesson`}>
-                      Add the first lesson
-                    </Alert.Link></>
-                  )}
-                </Alert>
+        <div className="course-detail-actions">
+          {hasRole(['ADMIN']) && (
+            <select
+              className="form-input"
+              value={selectedInstructor || course.instructor.id}
+              onChange={handleAssignInstructor}
+              aria-label="Assign instructor"
+            >
+              <option value="">Assign instructor</option>
+              {instructors.map(instructor => (
+                <option key={instructor.id} value={instructor.id}>
+                  {instructor.firstName} {instructor.lastName}
+                </option>
+              ))}
+            </select>
+          )}
+          {isInstructor && (
+            <>
+              <Link to={`/edit-course/${course.id}`} className="btn btn-outline btn-sm">Edit Course</Link>
+              <Link to={`/course/${course.id}/create-lesson`} className="btn btn-success btn-sm">Add Lesson</Link>
+              <button onClick={handleDeleteCourse} className="btn btn-danger btn-sm">Delete Course</button>
+            </>
+          )}
+          
+          {hasRole(['STUDENT']) && !isInstructor && (
+            <>
+              {course.enrolled ? (
+                <button onClick={handleUnenroll} className="btn btn-danger btn-sm" disabled={actionLoading}>
+                  {actionLoading ? 'Updating...' : 'Unenroll'}
+                </button>
               ) : (
-                <ListGroup variant="flush">
-                  {lessons.map((lesson, index) => (
-                    <ListGroup.Item 
-                      key={lesson.id} 
-                      className="d-flex justify-content-between align-items-center"
-                    >
-                      <div>
-                        <h6 className="mb-1">
-                          {lesson.order || index + 1}. {lesson.title}
-                        </h6>
-                        {lesson.content && (
-                          <p className="mb-1 text-muted">
-                            {lesson.content.substring(0, 100)}
-                            {lesson.content.length > 100 ? '...' : ''}
-                          </p>
-                        )}
-                        {lesson.videoUrl && (
-                          <small className="text-primary">📹 Video content available</small>
-                        )}
-                      </div>
-                      <div>
-                        <Button 
-                          as={Link} 
-                          to={`/lesson/${lesson.id}`} 
-                          variant="outline-primary" 
-                          size="sm"
-                          className="me-2"
-                        >
-                          View
-                        </Button>
-                        {isInstructor && (
-                          <>
-                            <Button 
-                              as={Link} 
-                              to={`/edit-lesson/${lesson.id}`} 
-                              variant="outline-secondary" 
-                              size="sm"
-                              className="me-2"
-                            >
-                              Edit
-                            </Button>
-                            <Button 
-                              onClick={() => handleDeleteLesson(lesson.id, lesson.title)}
-                              variant="outline-danger" 
-                              size="sm"
-                            >
-                              Delete
-                            </Button>
-                          </>
-                        )}
-                      </div>
-                    </ListGroup.Item>
-                  ))}
-                </ListGroup>
+                <button onClick={handleEnroll} className="btn btn-primary" disabled={actionLoading}>
+                  {actionLoading ? 'Enrolling...' : 'Enroll in Course'}
+                </button>
               )}
-            </Card.Body>
-          </Card>
-        </Col>
-      </Row>
-    </Container>
+            </>
+          )}
+        </div>
+
+        {hasRole(['INSTRUCTOR', 'ADMIN']) && (
+          <div className="card" style={{ marginBottom: '2rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h3 className="section-heading" style={{ fontSize: '1rem' }}>Enrolled Students</h3>
+              <button onClick={handleShowStudents} className="btn btn-outline btn-sm" disabled={studentsLoading}>
+                {studentsLoading ? 'Loading...' : showStudents ? 'Hide Students' : 'View Students'}
+              </button>
+            </div>
+            {showStudents && (
+              students.length === 0
+                ? <p style={{ color: 'var(--text-muted)', marginBottom: 0 }}>No students are enrolled yet.</p>
+                : <ul style={{ margin: '1rem 0 0', paddingLeft: '1.25rem' }}>
+                  {students.map(student => (
+                    <li key={student.id}>{student.firstName} {student.lastName} ({student.email})</li>
+                  ))}
+                </ul>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Lessons Section */}
+      <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+        <div style={{
+          padding: '1.15rem 1.5rem',
+          borderBottom: '1px solid var(--border-light)',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          background: 'var(--sand)',
+        }}>
+          <h3 className="section-heading" style={{ fontSize: '1rem' }}>Course Lessons</h3>
+          {isInstructor && (
+            <Link to={`/course/${course.id}/create-lesson`} className="btn btn-primary btn-sm">
+              Add New Lesson
+            </Link>
+          )}
+        </div>
+
+        <div style={{ padding: '1.25rem' }}>
+          {!Array.isArray(lessons) || lessons.length === 0 ? (
+            <div className="alert alert--info">
+              No lessons available in this course yet.
+              {isInstructor && (
+                <>{' '}
+                  <Link to={`/course/${course.id}/create-lesson`} style={{ color: 'var(--terracotta)', fontWeight: 600 }}>
+                    Add the first lesson
+                  </Link>
+                </>
+              )}
+            </div>
+          ) : (
+            <div>
+              {lessons.map((lesson, index) => (
+                <div key={lesson.id} className="lesson-row" style={{ cursor: 'default' }}>
+                  <div className="lesson-number">{lesson.order || index + 1}</div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontWeight: 600, fontSize: '0.9rem', marginBottom: '0.15rem' }}>
+                      {lesson.title}
+                    </div>
+                    {lesson.content && (
+                      <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: 0 }}>
+                        {lesson.content.substring(0, 100)}{lesson.content.length > 100 ? '...' : ''}
+                      </p>
+                    )}
+                    {lesson.videoUrl && (
+                      <span style={{ fontSize: '0.78rem', color: 'var(--terracotta)', fontWeight: 500 }}>Video content available</span>
+                    )}
+                  </div>
+                  <div style={{ display: 'flex', gap: '0.4rem', flexShrink: 0 }}>
+                    <Link to={`/lesson/${lesson.id}`} className="btn btn-outline btn-sm">View</Link>
+                    {isInstructor && (
+                      <>
+                        <Link to={`/edit-lesson/${lesson.id}`} className="btn btn-ghost btn-sm">Edit</Link>
+                        <button onClick={() => handleDeleteLesson(lesson.id, lesson.title)} className="btn btn-danger btn-sm">Delete</button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
   );
 };
 

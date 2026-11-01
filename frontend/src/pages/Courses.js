@@ -11,7 +11,6 @@ const Courses = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [enrolling, setEnrolling] = useState(null);
-  const [enrolled, setEnrolled] = useState(new Set());
 
   useEffect(() => {
     const fetchCourses = async () => {
@@ -36,7 +35,7 @@ const Courses = () => {
       setFiltered(courses.filter(c =>
         c.title?.toLowerCase().includes(q) ||
         c.description?.toLowerCase().includes(q) ||
-        c.instructorName?.toLowerCase().includes(q)
+        `${c.instructor?.firstName || ''} ${c.instructor?.lastName || ''}`.toLowerCase().includes(q)
       ));
     }
   }, [search, courses]);
@@ -46,90 +45,102 @@ const Courses = () => {
     setEnrolling(courseId);
     try {
       await courseService.enrollInCourse(courseId);
-      setEnrolled(prev => new Set([...prev, courseId]));
+      setCourses(previous => previous.map(course =>
+        course.id === courseId ? { ...course, enrolled: true } : course
+      ));
     } catch (err) {
-      alert(err.response?.data || 'Failed to enroll. You may already be enrolled.');
+      setError(err.response?.data?.message || err.response?.data || 'Failed to enroll. You may already be enrolled.');
     } finally {
       setEnrolling(null);
     }
   };
 
   return (
-    <div className="fade-in-up">
+    <div className="slide-in">
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
           <h1 className="page-title">
-            Explore <span className="gradient-text">Courses</span>
+            Explore <span className="accent">Courses</span>
           </h1>
           <p className="page-subtitle">
             {filtered.length} course{filtered.length !== 1 ? 's' : ''} available
           </p>
         </div>
-        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', flexWrap: 'wrap' }}>
-          <div className="search-container">
-            <span className="search-icon">🔍</span>
+        <div style={{ display: 'flex', gap: '0.85rem', alignItems: 'center', flexWrap: 'wrap' }}>
+          <div className="search-wrap">
+            <span className="search-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+            </span>
             <input
               type="text"
-              className="search-input"
+              className="search-field"
               placeholder="Search courses, instructors..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
           {hasRole(['INSTRUCTOR', 'ADMIN']) && (
-            <Link to="/create-course" className="btn-premium btn-primary-premium">
-              ➕ Create Course
+            <Link to="/create-course" className="btn btn-primary">
+              Create Course
             </Link>
           )}
         </div>
       </div>
 
       {loading ? (
-        <div className="spinner-premium">
-          <div className="spinner-ring" />
+        <div className="loading">
+          <div className="loading-ring" />
           <p style={{ color: 'var(--text-muted)' }}>Loading courses...</p>
         </div>
       ) : error ? (
-        <div className="alert-premium alert-danger-premium">{error}</div>
+        <div className="alert alert--error">{error}</div>
       ) : filtered.length === 0 ? (
         <div className="empty-state">
-          <div className="empty-state-icon">🔭</div>
+          <div className="empty-state-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </div>
           <div className="empty-state-title">No courses found</div>
           <div className="empty-state-text">
             {search ? `No results for "${search}". Try a different search term.` : 'No courses available yet. Check back soon!'}
           </div>
           {search && (
-            <button className="btn-premium btn-ghost-premium" style={{ marginTop: '1rem' }} onClick={() => setSearch('')}>
+            <button className="btn btn-outline" style={{ marginTop: '0.85rem' }} onClick={() => setSearch('')}>
               Clear Search
             </button>
           )}
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(310px, 1fr))', gap: '1.25rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1.15rem' }}>
           {filtered.map((course) => {
-            const isEnrolled = enrolled.has(course.id);
+            const isEnrolled = course.enrolled;
             return (
-              <div key={course.id} className="card-premium course-card-premium">
-                <div className="course-card-badge">📘 {course.active ? 'Active' : 'Inactive'}</div>
+              <div key={course.id} className="card card--interactive course-card">
+                <div className={`course-card-label ${course.active ? 'course-card-label--active' : 'course-card-label--inactive'}`}>
+                  {course.active ? 'Active' : 'Inactive'}
+                </div>
                 <div className="course-card-title">{course.title}</div>
                 <div className="course-card-desc">{course.description}</div>
 
-                <div className="course-card-meta">
-                  <div className="course-card-avatar">
-                    {(course.instructorName || 'I')[0].toUpperCase()}
+                <div className="course-card-footer">
+                  <div className="avatar" style={{ width: '22px', height: '22px', fontSize: '0.6rem' }}>
+                    {(course.instructor?.firstName || 'I')[0].toUpperCase()}
                   </div>
-                  <span>{course.instructorName || 'Instructor'}</span>
-                  {course.lessonCount !== undefined && (
-                    <span style={{ marginLeft: 'auto' }}>📝 {course.lessonCount} lessons</span>
+                  <span>{course.instructor ? `${course.instructor.firstName} ${course.instructor.lastName}` : 'Instructor'}</span>
+                  {course.lessonsCount !== undefined && (
+                    <span style={{ marginLeft: 'auto' }}>{course.lessonsCount} lessons</span>
                   )}
                 </div>
 
-                <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.25rem' }}>
+                <div style={{ display: 'flex', gap: '0.6rem', marginTop: '1rem' }}>
                   <Link
                     to={`/course/${course.id}`}
-                    className="btn-premium btn-ghost-premium"
-                    style={{ flex: 1, justifyContent: 'center', padding: '0.5rem' }}
+                    className="btn btn-outline btn-sm"
+                    style={{ flex: 1 }}
                   >
                     View Details
                   </Link>
@@ -137,16 +148,14 @@ const Courses = () => {
                     <button
                       onClick={() => handleEnroll(course.id)}
                       disabled={isEnrolled || enrolling === course.id}
-                      className={`btn-premium ${isEnrolled ? '' : 'btn-primary-premium'}`}
+                      className={`btn btn-sm ${isEnrolled ? 'btn-success' : 'btn-primary'}`}
                       style={{
-                        flex: 1, justifyContent: 'center', padding: '0.5rem',
-                        background: isEnrolled ? 'rgba(16,185,129,0.15)' : undefined,
-                        color: isEnrolled ? 'var(--color-success)' : undefined,
-                        border: isEnrolled ? '1px solid rgba(16,185,129,0.3)' : undefined,
+                        flex: 1,
                         opacity: enrolling === course.id ? 0.7 : 1,
+                        cursor: isEnrolled ? 'default' : undefined,
                       }}
                     >
-                      {isEnrolled ? '✅ Enrolled' : enrolling === course.id ? 'Enrolling...' : '🚀 Enroll'}
+                      {isEnrolled ? 'Enrolled' : enrolling === course.id ? 'Enrolling...' : 'Enroll'}
                     </button>
                   )}
                 </div>

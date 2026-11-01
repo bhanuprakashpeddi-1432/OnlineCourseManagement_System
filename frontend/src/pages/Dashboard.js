@@ -3,6 +3,37 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { courseService } from '../services/api';
 
+const IconBook = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+  </svg>
+);
+const IconUsers = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+  </svg>
+);
+const IconCheck = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <polyline points="20 6 9 17 4 12"/>
+  </svg>
+);
+const IconClock = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+  </svg>
+);
+const IconAward = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>
+  </svg>
+);
+const IconFileText = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+  </svg>
+);
+
 const Dashboard = () => {
   const { currentUser, hasRole } = useAuth();
   const [courses, setCourses] = useState([]);
@@ -31,57 +62,51 @@ const Dashboard = () => {
     ? `${currentUser.firstName?.[0] || ''}${currentUser.lastName?.[0] || ''}`.toUpperCase()
     : '';
 
-  const stats = hasRole(['INSTRUCTOR', 'ADMIN'])
+  const statsData = hasRole(['INSTRUCTOR', 'ADMIN'])
     ? [
-        { icon: '📘', label: 'My Courses', value: courses.length, iconClass: 'stat-icon-purple' },
-        { icon: '👥', label: 'Total Students', value: courses.reduce((a, c) => a + (c.enrollmentCount || 0), 0), iconClass: 'stat-icon-cyan' },
-        { icon: '📝', label: 'Total Lessons', value: courses.reduce((a, c) => a + (c.lessonCount || 0), 0), iconClass: 'stat-icon-green' },
-        { icon: '⭐', label: 'Avg Rating', value: '4.8', iconClass: 'stat-icon-amber' },
+        { icon: <IconBook />, label: 'My Courses', value: courses.length, cls: 'stat-icon--navy' },
+        { icon: <IconUsers />, label: 'Total Students', value: courses.reduce((a, c) => a + (c.enrollmentsCount || 0), 0), cls: 'stat-icon--terra' },
+        { icon: <IconFileText />, label: 'Total Lessons', value: courses.reduce((a, c) => a + (c.lessonsCount || 0), 0), cls: 'stat-icon--sage' },
+        { icon: <IconAward />, label: 'Avg Rating', value: '4.8', cls: 'stat-icon--amber' },
       ]
     : [
-        { icon: '📘', label: 'Enrolled Courses', value: courses.length, iconClass: 'stat-icon-purple' },
-        { icon: '✅', label: 'Completed', value: courses.filter(c => c.completionPercentage === 100).length, iconClass: 'stat-icon-green' },
-        { icon: '⏳', label: 'In Progress', value: courses.filter(c => c.completionPercentage > 0 && c.completionPercentage < 100).length, iconClass: 'stat-icon-cyan' },
-        { icon: '🏆', label: 'Certificates', value: courses.filter(c => c.completionPercentage === 100).length, iconClass: 'stat-icon-amber' },
+        { icon: <IconBook />, label: 'Enrolled Courses', value: courses.length, cls: 'stat-icon--navy' },
+        { icon: <IconCheck />, label: 'Completed', value: courses.filter(c => c.completionPercentage === 100).length, cls: 'stat-icon--sage' },
+        { icon: <IconClock />, label: 'In Progress', value: courses.filter(c => c.completionPercentage > 0 && c.completionPercentage < 100).length, cls: 'stat-icon--terra' },
+        { icon: <IconAward />, label: 'Certificates', value: courses.filter(c => c.completionPercentage === 100).length, cls: 'stat-icon--amber' },
       ];
 
   return (
-    <div className="fade-in-up">
+    <div className="slide-in">
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2.5rem', flexWrap: 'wrap', gap: '1rem' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2.25rem', flexWrap: 'wrap', gap: '1rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-          <div style={{ width: '56px', height: '56px', borderRadius: '50%', background: 'var(--gradient-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.25rem', fontWeight: 800, color: 'white', flexShrink: 0 }}>
-            {initials}
-          </div>
+          <div className="avatar avatar-lg">{initials}</div>
           <div>
-            <h1 className="page-title" style={{ fontSize: '1.75rem', marginBottom: '0.1rem' }}>
-              Hey, {currentUser?.firstName}! 👋
+            <h1 className="page-title" style={{ fontSize: '1.5rem', marginBottom: '0.1rem' }}>
+              Hey, {currentUser?.firstName}!
             </h1>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <span className="badge-premium badge-purple">{roleLabel}</span>
-              <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>{currentUser?.email}</span>
+              <span className="badge badge--terra">{roleLabel}</span>
+              <span style={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>{currentUser?.email}</span>
             </div>
           </div>
         </div>
-        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
           {hasRole(['INSTRUCTOR', 'ADMIN']) && (
-            <Link to="/create-course" className="btn-premium btn-primary-premium">
-              ➕ New Course
-            </Link>
+            <Link to="/create-course" className="btn btn-primary">New Course</Link>
           )}
           {hasRole(['STUDENT']) && (
-            <Link to="/courses" className="btn-premium btn-ghost-premium">
-              🔍 Browse Courses
-            </Link>
+            <Link to="/courses" className="btn btn-outline">Browse Courses</Link>
           )}
         </div>
       </div>
 
       {/* Stats */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1.25rem', marginBottom: '3rem' }}>
-        {stats.map((s) => (
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '1rem', marginBottom: '2.5rem' }}>
+        {statsData.map((s) => (
           <div key={s.label} className="stat-card">
-            <div className={`stat-icon ${s.iconClass}`}>{s.icon}</div>
+            <div className={`stat-icon ${s.cls}`}>{s.icon}</div>
             <div className="stat-value">{s.value}</div>
             <div className="stat-label">{s.label}</div>
           </div>
@@ -90,76 +115,80 @@ const Dashboard = () => {
 
       {/* Courses Section */}
       <div>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
-          <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-            {hasRole(['INSTRUCTOR', 'ADMIN']) ? '📚 My Courses' : '📖 My Learning'}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
+          <h2 className="section-heading">
+            {hasRole(['INSTRUCTOR', 'ADMIN']) ? 'My Courses' : 'My Learning'}
           </h2>
           {hasRole(['STUDENT']) && (
-            <Link to="/courses" style={{ color: 'var(--color-primary-light)', fontSize: '0.875rem', textDecoration: 'none', fontWeight: 600 }}>
-              View All →
+            <Link to="/courses" style={{ color: 'var(--terracotta)', fontSize: '0.85rem', textDecoration: 'none', fontWeight: 600 }}>
+              View All
             </Link>
           )}
         </div>
 
         {loading ? (
-          <div className="spinner-premium">
-            <div className="spinner-ring" />
+          <div className="loading">
+            <div className="loading-ring" />
             <p style={{ color: 'var(--text-muted)' }}>Loading your courses...</p>
           </div>
         ) : error ? (
-          <div className="alert-premium alert-danger-premium">{error}</div>
+          <div className="alert alert--error">{error}</div>
         ) : courses.length === 0 ? (
           <div className="empty-state">
-            <div className="empty-state-icon">📭</div>
+            <div className="empty-state-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+              </svg>
+            </div>
             <div className="empty-state-title">
               {hasRole(['INSTRUCTOR', 'ADMIN']) ? "You haven't created any courses yet" : "You haven't enrolled in any courses yet"}
             </div>
-            <div className="empty-state-text" style={{ marginBottom: '1.5rem' }}>
+            <div className="empty-state-text" style={{ marginBottom: '1.25rem' }}>
               {hasRole(['INSTRUCTOR', 'ADMIN']) ? 'Create your first course and start teaching!' : 'Browse our catalog and start learning today!'}
             </div>
             {hasRole(['INSTRUCTOR', 'ADMIN']) ? (
-              <Link to="/create-course" className="btn-premium btn-primary-premium">➕ Create Course</Link>
+              <Link to="/create-course" className="btn btn-primary">Create Course</Link>
             ) : (
-              <Link to="/courses" className="btn-premium btn-primary-premium">🔍 Browse Courses</Link>
+              <Link to="/courses" className="btn btn-primary">Browse Courses</Link>
             )}
           </div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1.25rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1.15rem' }}>
             {courses.map((course) => (
-              <div key={course.id} className="card-premium course-card-premium">
-                <div className="course-card-badge">📘 Course</div>
+              <div key={course.id} className="card card--interactive course-card">
+                <div className="course-card-label">Course</div>
                 <div className="course-card-title">{course.title}</div>
                 <div className="course-card-desc">{course.description}</div>
 
-                {hasRole(['STUDENT']) && course.completionPercentage !== undefined && (
-                  <div style={{ marginTop: '1rem' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '0.4rem' }}>
+                {hasRole(['STUDENT']) && (
+                  <div style={{ marginTop: '0.85rem' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '0.35rem' }}>
                       <span>Progress</span>
                       <span>{course.completionPercentage || 0}%</span>
                     </div>
-                    <div className="progress-premium">
-                      <div className="progress-fill" style={{ width: `${course.completionPercentage || 0}%` }} />
+                    <div className="progress-track">
+                      <div className="progress-bar" style={{ width: `${course.completionPercentage || 0}%` }} />
                     </div>
                   </div>
                 )}
 
-                <div className="course-card-meta">
-                  <div className="course-card-avatar">
-                    {course.instructorName?.[0] || 'I'}
+                <div className="course-card-footer">
+                  <div className="avatar" style={{ width: '22px', height: '22px', fontSize: '0.6rem' }}>
+                    {course.instructor?.firstName?.[0] || 'I'}
                   </div>
-                  <span>{course.instructorName || 'Instructor'}</span>
-                  {course.lessonCount !== undefined && (
-                    <span style={{ marginLeft: 'auto' }}>📝 {course.lessonCount} lessons</span>
+                  <span>{course.instructor ? `${course.instructor.firstName} ${course.instructor.lastName}` : 'Instructor'}</span>
+                  {course.lessonsCount !== undefined && (
+                    <span style={{ marginLeft: 'auto' }}>{course.lessonsCount} lessons</span>
                   )}
                 </div>
 
-                <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1rem' }}>
-                  <Link to={`/course/${course.id}`} className="btn-premium btn-ghost-premium" style={{ flex: 1, justifyContent: 'center', padding: '0.5rem' }}>
+                <div style={{ display: 'flex', gap: '0.6rem', marginTop: '0.85rem' }}>
+                  <Link to={`/course/${course.id}`} className="btn btn-outline btn-sm" style={{ flex: 1 }}>
                     View Course
                   </Link>
                   {hasRole(['INSTRUCTOR', 'ADMIN']) && (
-                    <Link to={`/edit-course/${course.id}`} className="btn-premium btn-ghost-premium" style={{ padding: '0.5rem 0.85rem' }}>
-                      ✏️
+                    <Link to={`/edit-course/${course.id}`} className="btn btn-ghost btn-sm">
+                      Edit
                     </Link>
                   )}
                 </div>

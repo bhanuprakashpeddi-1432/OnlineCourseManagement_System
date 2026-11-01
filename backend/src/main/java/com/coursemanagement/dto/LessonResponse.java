@@ -12,6 +12,7 @@ public class LessonResponse {
     private Integer order;
     private Long courseId;
     private String courseTitle;
+    private Long courseInstructorId;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
@@ -25,6 +26,7 @@ public class LessonResponse {
         this.order = lesson.getOrder();
         this.courseId = lesson.getCourse().getId();
         this.courseTitle = lesson.getCourse().getTitle();
+        this.courseInstructorId = lesson.getCourse().getInstructor().getId();
         this.createdAt = lesson.getCreatedAt();
         this.updatedAt = lesson.getUpdatedAt();
     }
@@ -84,6 +86,14 @@ public class LessonResponse {
 
     public void setCourseTitle(String courseTitle) {
         this.courseTitle = courseTitle;
+    }
+
+    public Long getCourseInstructorId() {
+        return courseInstructorId;
+    }
+
+    public void setCourseInstructorId(Long courseInstructorId) {
+        this.courseInstructorId = courseInstructorId;
     }
 
     public LocalDateTime getCreatedAt() {

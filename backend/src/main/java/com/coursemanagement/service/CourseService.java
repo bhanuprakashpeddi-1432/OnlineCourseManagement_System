@@ -59,6 +59,11 @@ public class CourseService {
         return courseRepository.save(course);
     }
 
+    public Course assignInstructor(Course course, User instructor) {
+        course.setInstructor(instructor);
+        return courseRepository.save(course);
+    }
+
     public void deleteCourse(Long id) {
         Course course = getCourseByIdOrThrow(id);
         course.setActive(false);
@@ -69,4 +74,3 @@ public class CourseService {
         return courseRepository.existsById(id);
     }
 }
-
