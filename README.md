@@ -1,6 +1,6 @@
 # LearnHub - Online Course Management System
 
-LearnHub is a full-stack learning platform where students discover courses, enroll in them, and track lesson progress. Instructors manage their own courses and lessons, while administrators manage users and platform content.
+LearnHub is a full-stack learning platform where students discover courses, enroll in them, and track lesson progress. Instructors manage their own courses and lessons and view their enrolled students. Administrators manage users, assign student or instructor roles, assign instructors to courses, and manage platform content.
 
 This repository contains two applications:
 
@@ -182,7 +182,8 @@ The frontend's `package.json` proxies `/api` calls to `http://localhost:8081`, s
 2. Sign in with one of the seeded accounts below.
 3. As a student, browse courses, enroll, open lessons, and mark lessons complete.
 4. As an instructor, create or edit a course and manage its lessons.
-5. As an administrator, open `/admin` to manage users.
+5. As an administrator, open `/admin` to manage users and assign student or instructor roles. Role changes require confirmation.
+6. As an administrator, open a course to assign an instructor. Instructors can view the enrolled students for their own courses.
 
 ## Seeded demo accounts
 
@@ -211,16 +212,18 @@ All endpoints are prefixed with `/api`.
 - `GET /courses/{id}` - get one course.
 - `GET /courses/my-courses` - get courses taught or enrolled in by the current user.
 - `GET /courses/available` - list courses available to a student.
+- `GET /courses/{id}/students` - list active enrolled students (`ADMIN` or the course's instructor).
 - `POST /courses` - create a course (`INSTRUCTOR` or `ADMIN`).
 - `PUT /courses/{id}` - update an owned course or any course as `ADMIN`.
 - `DELETE /courses/{id}` - delete an owned course or any course as `ADMIN`.
 - `POST /courses/{courseId}/enroll` - enroll as a student.
 - `POST /courses/{courseId}/unenroll` - unenroll as a student.
+- `PUT /admin/courses/{courseId}/instructor` - assign an active instructor to a course (`ADMIN` only); body: `{"instructorId": 2}`.
 
 ### Lessons and progress
 
 - `GET /lessons/course/{courseId}` - list lessons in a course.
-- `GET /lessons/{id}` - view a lesson.
+- `GET /lessons/{id}` - view a lesson; students must be enrolled in its course.
 - `POST /lessons/course/{courseId}` - create a lesson (`INSTRUCTOR` or `ADMIN`).
 - `PUT /lessons/{id}` - update a lesson (`INSTRUCTOR` or `ADMIN`).
 - `DELETE /lessons/{id}` - delete a lesson (`INSTRUCTOR` or `ADMIN`).
@@ -231,6 +234,7 @@ All endpoints are prefixed with `/api`.
 - `GET /admin/users` - list users (`ADMIN` only).
 - `GET /admin/users/role/{role}` - filter users by role (`ADMIN` only).
 - `PUT /admin/users/{id}/toggle` - enable or disable a user (`ADMIN` only).
+- `PUT /admin/users/{id}/role` - assign `STUDENT` or `INSTRUCTOR` (`ADMIN` only); new accounts default to `STUDENT`. `ADMIN` cannot be assigned through this endpoint.
 
 ## Frontend routes
 
@@ -307,8 +311,8 @@ Change `SERVER_PORT` for the backend and update the frontend `proxy` in `fronten
 
 1. Log in as a student and enroll in “Java Programming Fundamentals”.
 2. Open a lesson and mark it complete.
-3. Log in as an instructor and create a course with lessons.
-4. Log in as an administrator and toggle a user's active status.
+3. Log in as an instructor and create a course with lessons, then view its enrolled students.
+4. Log in as an administrator, promote a student to instructor (confirm the change), assign an instructor to a course, and toggle a user's active status.
 5. Show the browser network request and explain the JWT header and API response.
 
 ## Production considerations
