@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import Navigation from './components/Navigation';
-import Home from './pages/Home';
+import './studio.css';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
@@ -45,7 +45,7 @@ function AppRoutes() {
         <Navigation />
         <div className="main-content">
           <Routes>
-            <Route path="/" element={<Home />} />
+            <Route path="/" element={<Courses home />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/courses" element={<Courses />} />
@@ -105,7 +105,7 @@ function AppRoutes() {
         <footer className="site-footer">
           <div className="footer-inner">
             <span className="footer-brand">LearnHub</span>
-            <span className="footer-copy">&copy; 2025 Online Course Management System. All rights reserved.</span>
+            <span className="footer-copy">&copy; {new Date().getFullYear()} LearnHub</span>
           </div>
         </footer>
       </div>

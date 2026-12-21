@@ -1,12 +1,13 @@
 import React from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 
 const ProtectedRoute = ({ children, roles }) => {
   const { currentUser, hasRole } = useAuth();
 
+  const { pathname } = useLocation();
   if (!currentUser) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/login" state={{ from: pathname }} replace />;
   }
 
   if (roles && !hasRole(roles)) {

@@ -24,7 +24,9 @@ const Navigation = () => {
       <div className="navbar-inner">
         {/* Brand */}
         <Link to="/" className="navbar-brand-link">
-          <div className="brand-mark">LH</div>
+          <svg width="36" height="34" viewBox="0 0 36 34" aria-hidden="true" fill="currentColor">
+            <path d="M0 10 18 1 36 10 18 19ZM0 17l4-2 14 7 14-7 4 2-18 9ZM0 24l4-2 14 7 14-7 4 2-18 9Z"/>
+          </svg>
           LearnHub
         </Link>
 
@@ -92,10 +94,10 @@ const Navigation = () => {
           ) : (
             <>
               <Link to="/login" className="btn btn-outline btn-sm">
-                Sign In
+                Log in
               </Link>
               <Link to="/register" className="btn btn-primary btn-sm">
-                Get Started
+                Get started →
               </Link>
             </>
           )}

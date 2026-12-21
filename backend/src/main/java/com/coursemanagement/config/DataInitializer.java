@@ -12,6 +12,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 @Component
+@org.springframework.context.annotation.Profile("demo")
 public class DataInitializer implements CommandLineRunner {
     @Autowired
     private UserRepository userRepository;
@@ -70,6 +71,15 @@ public class DataInitializer implements CommandLineRunner {
         );
         courseRepository.save(javaCourse);
 
+        addCourse("Design Principles for Creatives", "Use contrast, alignment and space to guide the eye.",
+                "Visual hierarchy", "Sketch a poster with one headline, one date and a location. Use size alone to show which detail matters most.", instructor);
+        addCourse("Photography for Beginners", "Frame stronger photographs with natural light and simple composition.",
+                "Window light", "Place a subject beside a window. Compare front and side lighting. Which angle shows more texture?", instructor);
+        addCourse("Writing Short Fiction", "Develop a character and build a scene around a single decision.",
+                "Opening lines", "Write three opening lines for the same scene. Start with dialogue, a sound and an action in turn.", instructor);
+        addCourse("Time Management", "Plan a realistic week and protect time for focused work.",
+                "Time audit", "Log your activities for a day. Identify one recurring interruption and schedule a protected block tomorrow.", instructor);
+
         Course webDevCourse = new Course(
                 "Web Development with React",
                 "Build modern web applications using React, HTML, CSS, and JavaScript.",
@@ -119,10 +129,12 @@ public class DataInitializer implements CommandLineRunner {
         webLesson2.setOrder(2);
         lessonRepository.save(webLesson2);
 
-        System.out.println("Sample data initialized successfully!");
-        System.out.println("Test Credentials:");
-        System.out.println("Admin: admin@example.com / password123");
-        System.out.println("Instructor: instructor@example.com / password123");
-        System.out.println("Student: student@example.com / password123");
+    }
+
+    private void addCourse(String title, String description, String lessonTitle, String content, User instructor) {
+        Course course = courseRepository.save(new Course(title, description, instructor));
+        Lesson lesson = new Lesson(lessonTitle, content, course);
+        lesson.setOrder(1);
+        lessonRepository.save(lesson);
     }
 }

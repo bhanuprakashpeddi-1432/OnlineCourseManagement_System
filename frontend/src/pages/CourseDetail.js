@@ -51,7 +51,7 @@ const CourseDetail = () => {
     try {
       await courseService.enrollInCourse(id);
       setCourse(previous => ({ ...previous, enrolled: true }));
-      navigate('/dashboard');
+      await fetchCourseDetails();
     } catch (error) {
       setActionError(error.response?.data?.message || error.response?.data || 'Failed to enroll in course');
     } finally {
@@ -157,7 +157,7 @@ const CourseDetail = () => {
     (course.instructor.id === currentUser.id || hasRole(['ADMIN']));
 
   return (
-    <div className="slide-in">
+    <div className="slide-in syllabus">
       {actionError && <div className="alert alert--error" style={{ marginBottom: '1.25rem' }}>{actionError}</div>}
 
       {/* Course Header */}
@@ -289,7 +289,9 @@ const CourseDetail = () => {
                     )}
                   </div>
                   <div style={{ display: 'flex', gap: '0.4rem', flexShrink: 0 }}>
-                    <Link to={`/lesson/${lesson.id}`} className="btn btn-outline btn-sm">View</Link>
+                    {hasRole(['STUDENT']) && !course.enrolled
+                      ? <span className="role-chip">Locked</span>
+                      : <Link to={`/lesson/${lesson.id}`} className="btn btn-outline btn-sm">View</Link>}
                     {isInstructor && (
                       <>
                         <Link to={`/edit-lesson/${lesson.id}`} className="btn btn-ghost btn-sm">Edit</Link>

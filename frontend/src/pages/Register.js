@@ -34,19 +34,10 @@ const Register = () => {
   };
 
   return (
-    <div style={{
-      minHeight: 'calc(100vh - 64px)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      background: 'linear-gradient(175deg, var(--bg-page) 0%, var(--sand) 100%)',
-      padding: '2rem 1rem',
-      marginLeft: '-2rem', marginRight: '-2rem', marginTop: '-2.5rem',
-    }}>
+    <div className="entry">
       <div style={{ width: '100%', maxWidth: '480px' }} className="slide-in">
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <div className="brand-mark" style={{ width: '48px', height: '48px', fontSize: '1.1rem', margin: '0 auto 0.85rem', borderRadius: '12px' }}>LH</div>
-          <h1 style={{ fontFamily: "'Source Serif 4', Georgia, serif", fontSize: '1.65rem', fontWeight: 700, color: 'var(--navy)', marginBottom: '0.3rem' }}>
+          <h1 style={{ fontFamily: "'Inter', Georgia, serif", fontSize: '1.65rem', fontWeight: 700, color: 'var(--navy)', marginBottom: '0.3rem' }}>
             Create Account
           </h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>

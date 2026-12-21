@@ -39,9 +39,13 @@ public class LessonController {
 
     @GetMapping("/course/{courseId}")
     @Transactional(readOnly = true)
-    public ResponseEntity<List<LessonResponse>> getLessonsByCourse(@PathVariable Long courseId) {
+    public ResponseEntity<List<LessonResponse>> getLessonsByCourse(
+            @PathVariable Long courseId, Authentication authentication) {
+        User user = (User) authentication.getPrincipal();
+        boolean preview = user.getRole() == User.Role.STUDENT
+                && !enrollmentService.isStudentEnrolled(user, courseService.getCourseByIdOrThrow(courseId));
         List<LessonResponse> lessonResponses = lessonService.getLessonsByCourseId(courseId).stream()
-                .map(LessonResponse::new)
+                .map(lesson -> new LessonResponse(lesson, preview))
                 .collect(Collectors.toList());
         return ResponseEntity.ok(lessonResponses);
     }
@@ -57,11 +61,12 @@ public class LessonController {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
 
+        LessonResponse response = new LessonResponse(lesson);
         if (user.getRole() == User.Role.STUDENT) {
-            progressService.updateLastAccessed(user, lesson);
+            response.setCompleted(progressService.updateLastAccessed(user, lesson).isCompleted());
         }
 
-        return ResponseEntity.ok(new LessonResponse(lesson));
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping("/course/{courseId}")

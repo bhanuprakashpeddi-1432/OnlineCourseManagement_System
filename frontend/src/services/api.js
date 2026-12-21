@@ -43,6 +43,7 @@ export const authService = {
 
 // ─── Course Services ──────────────────────────────────────────────────────────
 export const courseService = {
+  getPublicCourses: () => api.get('/public/courses'),
   getAllCourses: () => api.get('/courses'),
   getCourseById: (id) => api.get(`/courses/${id}`),
   getMyCourses: () => api.get('/courses/my-courses'),

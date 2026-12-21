@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 
 const Login = () => {
@@ -8,6 +8,7 @@ const Login = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
+  const { state } = useLocation();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -16,7 +17,8 @@ const Login = () => {
     setLoading(true);
     try {
       const userData = await login(email, password);
-      if (userData.role === 'ADMIN') navigate('/admin');
+      if (state?.from) navigate(state.from, { replace: true });
+      else if (userData.role === 'ADMIN') navigate('/admin');
       else navigate('/dashboard');
     } catch (err) {
       setError(err.response?.data?.message || 'Invalid email or password. Please try again.');
@@ -26,20 +28,11 @@ const Login = () => {
   };
 
   return (
-    <div style={{
-      minHeight: 'calc(100vh - 64px)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      background: 'linear-gradient(175deg, var(--bg-page) 0%, var(--sand) 100%)',
-      padding: '2rem 1rem',
-      marginLeft: '-2rem', marginRight: '-2rem', marginTop: '-2.5rem',
-    }}>
+    <div className="entry">
       <div style={{ width: '100%', maxWidth: '420px' }} className="slide-in">
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <div className="brand-mark" style={{ width: '48px', height: '48px', fontSize: '1.1rem', margin: '0 auto 0.85rem', borderRadius: '12px' }}>LH</div>
-          <h1 style={{ fontFamily: "'Source Serif 4', Georgia, serif", fontSize: '1.65rem', fontWeight: 700, color: 'var(--navy)', marginBottom: '0.3rem' }}>
+          <h1 style={{ fontFamily: "'Inter', Georgia, serif", fontSize: '1.65rem', fontWeight: 700, color: 'var(--navy)', marginBottom: '0.3rem' }}>
             Welcome back
           </h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>

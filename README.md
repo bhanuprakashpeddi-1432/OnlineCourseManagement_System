@@ -1,327 +1,131 @@
-# LearnHub - Online Course Management System
+# LearnHub
 
-LearnHub is a full-stack learning platform where students discover courses, enroll in them, and track lesson progress. Instructors manage their own courses and lessons and view their enrolled students. Administrators manage users, assign student or instructor roles, assign instructors to courses, and manage platform content.
+LearnHub is an online course management system built with React 18 and Spring Boot 3.3. Visitors can search the catalog before signing in. Students enroll and track progress, instructors publish lessons, and administrators manage accounts and course assignments.
 
-This repository contains two applications:
+**[Watch the student walkthrough](docs/demo.mp4)** · [Run the demo](#run-the-demo) · [Screenshots](#screenshots) · [MySQL setup](#use-mysql) · [API reference](#api-reference)
 
-- `backend/` - Spring Boot REST API with JWT authentication and MySQL persistence.
-- `frontend/` - React single-page application with role-aware routing and Axios API integration.
+![LearnHub home page with a walking book, topic filters and illustrated course covers](docs/home.png)
 
-## What this project demonstrates
+## Run the demo
 
-- Designing a REST API around users, courses, lessons, enrollments, and progress.
-- JWT-based stateless authentication with role-based authorization.
-- Three application roles: `STUDENT`, `INSTRUCTOR`, and `ADMIN`.
-- Spring Data JPA repositories and service-layer business logic.
-- Bean validation and consistent JSON error responses through `@RestControllerAdvice`.
-- Constructor injection in controllers and services.
-- React Context for authentication state and protected routes.
-- Axios request/response interceptors for JWT headers and expired-session handling.
-- Responsive dark-mode UI with React Bootstrap and custom CSS.
-- Environment-based configuration for database, JWT, CORS, server port, and upload limits.
+Use JDK 17 or 21, Maven 3.9+, Node.js 22 and npm. Open two terminals at the repository root. The first launch downloads dependencies.
 
-## Technology stack
+**1. Start the API** in the first terminal.
 
-| Layer | Technologies |
-| --- | --- |
-| Frontend | React 18, React Router 6, Axios, React Bootstrap, Bootstrap 5 |
-| Backend | Java 17, Spring Boot 3.3, Spring Web, Spring Security 6, Spring Data JPA, Hibernate |
-| Authentication | JWT (`jjwt`), BCrypt password hashing |
-| Database | MySQL 8+ |
-| Build tools | Maven Wrapper, npm, Create React App |
-
-## Architecture and request flow
-
-```text
-Browser
-  -> React routes and components
-  -> Axios client (`/api`)
-  -> CRA development proxy
-  -> Spring Boot controllers (`/api/**`)
-  -> Services
-  -> JPA repositories
-  -> MySQL
+```sh
+cd backend
+mvn -Pdemo clean spring-boot:run "-Dspring-boot.run.profiles=demo"
 ```
 
-After login, the backend returns a JWT and user details. The frontend stores the token in `localStorage`, adds it as a bearer token on subsequent requests, and redirects to login when the API returns `401 Unauthorized`.
+The Maven profile includes H2. The Spring profile starts a localhost-only API on port 8081 and loads six courses into memory. Restarting the API resets all demo changes. No MySQL installation is needed.
 
-The backend runs `DataInitializer` on startup. It creates demo users and sample courses only when the database contains no users.
+**2. Start the web app** in the second terminal.
 
-## Project structure
-
-```text
-OnlineCourseManagement_System/
-├── backend/
-│   ├── src/main/java/com/coursemanagement/
-│   │   ├── config/          # Security and sample-data initialization
-│   │   ├── controller/      # REST endpoints
-│   │   ├── dto/             # Request and response models
-│   │   ├── entity/          # JPA entities
-│   │   ├── exception/       # Global API error handling
-│   │   ├── repository/      # Spring Data repositories
-│   │   ├── security/        # JWT filters and authentication helpers
-│   │   └── service/         # Business logic
-│   └── src/main/resources/
-│       └── application.properties
-├── frontend/
-│   ├── public/              # Static assets
-│   └── src/
-│       ├── components/      # Navigation and protected-route components
-│       ├── contexts/        # Authentication context
-│       ├── pages/           # Home, course, lesson, dashboard, and admin views
-│       └── services/        # Axios API services
-└── README.md
-```
-
-## Prerequisites
-
-Install the following before running the project:
-
-- **JDK 17** (`java -version`)
-- **Node.js and npm** (Node.js 18+ is recommended)
-- **MySQL Server 8+**
-- **Git**, if cloning the project
-
-Maven does not need to be installed separately because the backend includes `mvnw.cmd`.
-
-## Run locally on Windows
-
-Open two PowerShell terminals: one for the backend and one for the frontend.
-
-### 1. Get the code
-
-```powershell
-git clone <repository-url>
-Set-Location .\OnlineCourseManagement_System
-```
-
-If the project is already on your machine, open PowerShell in its directory:
-
-```powershell
-Set-Location D:\Bhann\Projects\OnlineCourseManagement_System
-```
-
-### 2. Prepare MySQL
-
-Start the MySQL service, then create the database:
-
-```sql
-CREATE DATABASE coursemanagement;
-```
-
-The application uses these defaults:
-
-| Setting | Default |
-| --- | --- |
-| Host | `localhost` |
-| Port | `3306` |
-| Database | `coursemanagement` |
-| Username | `root` |
-| Backend port | `8081` |
-
-The database name is also created automatically when the configured MySQL user has permission to create databases. Creating it explicitly makes permission and connection errors easier to diagnose.
-
-### 3. Configure backend environment variables
-
-The backend reads configuration from environment variables and provides development defaults. Set the database password in the backend terminal. Change the value to your local MySQL password:
-
-```powershell
-Set-Location .\backend
-$env:DB_USERNAME = "root"
-$env:DB_PASSWORD = "your-mysql-password"
-$env:DB_NAME = "coursemanagement"
-$env:DB_HOST = "localhost"
-$env:DB_PORT = "3306"
-$env:JWT_SECRET = "replace-with-a-long-local-development-secret"
-$env:CORS_ALLOWED_ORIGINS = "http://localhost:3000"
-```
-
-Useful optional variables include `SERVER_PORT`, `JWT_EXPIRATION_MS`, `MAX_FILE_SIZE`, `MAX_REQUEST_SIZE`, and `LOG_LEVEL`. Do not commit real passwords or production JWT secrets.
-
-### 4. Start the backend
-
-From `OnlineCourseManagement_System\backend`:
-
-```powershell
-.\mvnw.cmd spring-boot:run
-```
-
-Wait until Spring Boot reports that it has started. The API is available at:
-
-```text
-http://localhost:8081
-```
-
-For a clean verification build:
-
-```powershell
-.\mvnw.cmd clean test
-```
-
-### 5. Install and start the frontend
-
-In a second PowerShell terminal:
-
-```powershell
-Set-Location D:\Bhann\Projects\OnlineCourseManagement_System\frontend
-npm install
+```sh
+cd frontend
+npm ci
 npm start
 ```
 
-The browser opens the frontend at:
+Open [localhost:3000](http://localhost:3000). The development server forwards requests under `/api` to port 8081.
 
-```text
-http://localhost:3000
-```
+**3. Choose an account.** All three demo accounts use `password123`. These credentials are for local demonstrations only.
 
-The frontend's `package.json` proxies `/api` calls to `http://localhost:8081`, so no frontend API URL change is required for local development.
-
-### 6. Verify the complete flow
-
-1. Open `http://localhost:3000`.
-2. Sign in with one of the seeded accounts below.
-3. As a student, browse courses, enroll, open lessons, and mark lessons complete.
-4. As an instructor, create or edit a course and manage its lessons.
-5. As an administrator, open `/admin` to manage users and assign student or instructor roles. Role changes require confirmation.
-6. As an administrator, open a course to assign an instructor. Instructors can view the enrolled students for their own courses.
-
-## Seeded demo accounts
-
-These accounts are created only on the first startup against an empty database:
-
-| Role | Email | Password |
+| Role | Email | Try it |
 | --- | --- | --- |
-| Admin | `admin@example.com` | `password123` |
-| Instructor | `instructor@example.com` | `password123` |
-| Student | `student@example.com` | `password123` |
+| Student | student@example.com | Search for Java, enroll and complete a lesson |
+| Instructor | instructor@example.com | Add a lesson to a course and review the roster |
+| Administrator | admin@example.com | Review accounts, change a role or assign an instructor |
 
-For a fresh demo database, remove the application data or use a separate database name, then restart the backend. Never use these credentials in a deployed environment.
+### Reproduce the recording
 
-## REST API overview
+1. Search for **Java** and open **View Details** on *Java Programming Fundamentals*.
+2. Sign in as the student. LearnHub returns you to the selected course.
+3. Choose **Enroll in Course**. The lesson titles unlock and the **View** buttons appear.
+4. Open *Introduction to Java*, choose **Mark as Complete**, then open **Dashboard**.
+5. Confirm **33%** progress for one of three lessons. Reopen the lesson to check its completed state.
 
-All endpoints are prefixed with `/api`.
+The [silent MP4](docs/demo.mp4) runs for 26.5 seconds. If your repository viewer does not play video inline, download the file to watch it.
 
-### Authentication
+## Screenshots
 
-- `POST /auth/signin` - authenticate and receive a JWT.
-- `POST /auth/signup` - register a user.
+These screens were captured from the running app using the demo database.
 
-### Courses
-
-- `GET /courses` - list courses.
-- `GET /courses/{id}` - get one course.
-- `GET /courses/my-courses` - get courses taught or enrolled in by the current user.
-- `GET /courses/available` - list courses available to a student.
-- `GET /courses/{id}/students` - list active enrolled students (`ADMIN` or the course's instructor).
-- `POST /courses` - create a course (`INSTRUCTOR` or `ADMIN`).
-- `PUT /courses/{id}` - update an owned course or any course as `ADMIN`.
-- `DELETE /courses/{id}` - delete an owned course or any course as `ADMIN`.
-- `POST /courses/{courseId}/enroll` - enroll as a student.
-- `POST /courses/{courseId}/unenroll` - unenroll as a student.
-- `PUT /admin/courses/{courseId}/instructor` - assign an active instructor to a course (`ADMIN` only); body: `{"instructorId": 2}`.
-
-### Lessons and progress
-
-- `GET /lessons/course/{courseId}` - list lessons in a course.
-- `GET /lessons/{id}` - view a lesson; students must be enrolled in its course.
-- `POST /lessons/course/{courseId}` - create a lesson (`INSTRUCTOR` or `ADMIN`).
-- `PUT /lessons/{id}` - update a lesson (`INSTRUCTOR` or `ADMIN`).
-- `DELETE /lessons/{id}` - delete a lesson (`INSTRUCTOR` or `ADMIN`).
-- `POST /lessons/{lessonId}/complete` - mark a lesson complete as a student.
-
-### Administration
-
-- `GET /admin/users` - list users (`ADMIN` only).
-- `GET /admin/users/role/{role}` - filter users by role (`ADMIN` only).
-- `PUT /admin/users/{id}/toggle` - enable or disable a user (`ADMIN` only).
-- `PUT /admin/users/{id}/role` - assign `STUDENT` or `INSTRUCTOR` (`ADMIN` only); new accounts default to `STUDENT`. `ADMIN` cannot be assigned through this endpoint.
-
-## Frontend routes
-
-| Route | Access |
+| Sign in | Course outline before enrollment |
 | --- | --- |
-| `/`, `/login`, `/register`, `/courses` | Public |
-| `/dashboard`, `/course/:id`, `/lesson/:id` | Authenticated users |
-| `/create-course`, `/edit-course/:id` | Instructor or admin |
-| `/course/:courseId/create-lesson`, `/edit-lesson/:id` | Instructor or admin |
-| `/admin` | Admin only |
+| ![Sign-in form alongside the book mascot](docs/login.png) | ![Java syllabus showing locked lessons](docs/course.png) |
+| **Lesson reader** | **Student dashboard** |
+| ![Introduction to Java and completion control](docs/lesson.png) | ![One enrolled course at 33 percent completion](docs/dashboard.png) |
+| **Instructor dashboard** | **Administration** |
+| ![Instructor courses and enrollment totals](docs/instructor.png) | ![Administrator account and role controls](docs/admin.png) |
 
-## Build and test
+<details>
+<summary>Mobile catalog at 390 × 844</summary>
 
-Backend:
+<img src="docs/mobile.png" width="390" alt="Single-column course catalog on a phone">
 
-```powershell
-Set-Location .\backend
-.\mvnw.cmd clean test
-.\mvnw.cmd package
+</details>
+
+## How it works
+
+- **Catalog** — Search matches titles, descriptions, instructor names and topics. Popularity uses active enrollment counts. The newest sort uses descending course IDs. [Cover.js](frontend/src/components/Cover.js) assigns topics and illustrations from title keywords. Unmatched titles appear under Other.
+- **Access** — React Router handles navigation. [AuthContext](frontend/src/contexts/AuthContext.js) restores the session and [Axios](frontend/src/services/api.js) attaches the bearer token. Spring Security checks permissions on the server. New registrations start as students.
+- **Progress** — Students can see lesson titles before enrollment. The API withholds lesson content and video links until enrollment. Completion is stored per student and lesson.
+- **Storage** — Spring Data JPA maps users, courses, lessons, enrollments and progress to MySQL or the temporary H2 demo database.
+- **Design** — [studio.css](frontend/src/studio.css) styles the responsive catalog and shared screens. [Illustrations](frontend/src/prints.png) and [Inter](frontend/Inter-LICENSE.txt) are served locally.
+
+## Use MySQL
+
+The default profile uses MySQL 8+. It does not create demo users or courses. Existing database records remain available. Configure the environment of the process that runs Maven. Spring Boot does not automatically load a local `.env` file here.
+
+| Environment variable | Purpose |
+| --- | --- |
+| `DB_HOST`, `DB_PORT`, `DB_NAME` | Default to `localhost`, `3306` and `coursemanagement` |
+| `DB_USERNAME`, `DB_PASSWORD` | Set credentials for a dedicated database user |
+| `JWT_SECRET` | Set a private, randomly generated signing secret of at least 32 bytes |
+| `JWT_EXPIRATION_MS` | Token lifetime, default 86400000 milliseconds |
+| `SERVER_PORT` | API port, default 8081 |
+| `CORS_ALLOWED_ORIGINS` | Comma-separated frontend origins, default `http://localhost:3000` |
+
+Create the database and grant the application user access to its schema. Hibernate uses schema updates on startup. From `backend/`, run `mvn clean spring-boot:run` without the demo flags.
+
+For a new installation, register your own account first. A database administrator can provision the first administrator by substituting the verified account email in the following statement and running it against the intended database.
+
+```sql
+UPDATE users SET role = 'ADMIN'
+WHERE email = 'your-verified-account@example.com' AND role = 'STUDENT';
 ```
 
-Frontend:
+Sign out and sign back in. Use the admin dashboard to promote a second registered account to instructor. Sign in as that instructor to create the first course.
 
-```powershell
-Set-Location ..\frontend
-npm test -- --watchAll=false
-npm run build
-```
+## API reference
 
-The frontend production output is written to `frontend\build`.
+Paths below are relative to `/api`. The public catalog and authentication endpoints accept anonymous requests. Send `Authorization: Bearer <token>` for protected routes.
 
-## Troubleshooting
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/public/courses` | Active listings with instructor names and counts |
+| POST | `/auth/signup`, `/auth/signin` | Register or obtain a token |
+| GET | `/courses`, `/courses/{id}`, `/courses/my-courses` | Browse, inspect or retrieve personal courses |
+| POST | `/courses/{id}/enroll`, `/courses/{id}/unenroll` | Change enrollment |
+| POST | `/courses`, `/lessons/course/{courseId}` | Create a course or lesson |
+| PUT, DELETE | `/courses/{id}`, `/lessons/{id}` | Edit or remove content |
+| GET | `/courses/{id}/students` | Read the course roster |
+| GET | `/lessons/course/{courseId}`, `/lessons/{id}` | Read the syllabus or a lesson |
+| POST | `/lessons/{id}/complete` | Save completion |
+| GET | `/admin/users` | List accounts |
+| PUT | `/admin/users/{id}/role`, `/admin/users/{id}/toggle` | Change role or access |
+| PUT | `/admin/courses/{id}/instructor` | Assign an instructor |
 
-### Backend cannot connect to MySQL
+## Build and troubleshoot
 
-- Confirm MySQL is running and listening on port `3306`.
-- Check `DB_USERNAME` and `DB_PASSWORD` in the same terminal used to start Maven.
-- Confirm the `coursemanagement` database exists.
-- Check that the MySQL user can connect from `localhost`.
+| Symptom or task | Action |
+| --- | --- |
+| Check the API | Open [the public catalog JSON](http://localhost:8081/api/public/courses). A fresh demo returns six listings. |
+| Catalog fails to load | Check both servers. If you change the API port, update the proxy in [package.json](frontend/package.json) and restart npm. |
+| H2 driver missing | Start with both demo flags shown above. |
+| Empty catalog on MySQL | Create a course with an instructor account or switch to the demo profile. |
+| Build the frontend | Run `npm run build` in `frontend/`. Serve `build/` with an SPA fallback to `index.html` and proxy `/api` to Spring Boot. |
+| Package the API | Run `mvn clean package` in `backend/`. The executable JAR is written to `target/`. |
 
-### Frontend shows network errors
-
-- Confirm the backend is running on port `8081`.
-- Open the browser at `http://localhost:3000`, not the backend port.
-- Check that the frontend `proxy` value remains `http://localhost:8081`.
-
-### Demo accounts are missing
-
-`DataInitializer` skips seeding when at least one user already exists. Use a new database name for a clean demo environment, or remove the existing application data deliberately.
-
-### Port already in use
-
-Change `SERVER_PORT` for the backend and update the frontend `proxy` in `frontend/package.json` to match. Restart both processes.
-
-## Interview preparation guide
-
-### Explain the architecture in 60 seconds
-
-“LearnHub is a React and Spring Boot application. React uses protected routes and an authentication context, while Axios attaches a JWT to API requests. Spring Security validates the JWT and enforces roles at both the endpoint and ownership level. Controllers delegate to services, services use Spring Data JPA repositories, and MySQL stores users, courses, lessons, enrollments, and progress.”
-
-### Topics to be ready to discuss
-
-1. **Authentication vs authorization** - authentication creates the JWT; authorization checks roles and resource ownership.
-2. **JWT lifecycle** - sign-in, client storage, bearer-token transmission, expiry, and logout on `401`.
-3. **Role-based access control** - `@PreAuthorize` protects endpoints, while service/controller checks protect instructor ownership.
-4. **JPA relationships** - explain how courses relate to instructors and lessons, and how enrollment/progress are modeled.
-5. **Validation and errors** - request DTO validation is converted into structured `400` responses by the global handler.
-6. **Frontend state** - `AuthContext` owns the current user/session and `ProtectedRoute` controls navigation.
-7. **Security improvements** - use environment secrets, restrict CORS by environment, avoid storing tokens in `localStorage` for high-risk deployments, and add refresh-token rotation or secure cookies.
-8. **Testing improvements** - add controller/service tests, repository tests, authentication tests, and an end-to-end student enrollment flow.
-9. **Scalability improvements** - add pagination, indexes, query projections, caching for read-heavy course lists, and centralized observability.
-
-### Suggested demo sequence
-
-1. Log in as a student and enroll in “Java Programming Fundamentals”.
-2. Open a lesson and mark it complete.
-3. Log in as an instructor and create a course with lessons, then view its enrolled students.
-4. Log in as an administrator, promote a student to instructor (confirm the change), assign an instructor to a course, and toggle a user's active status.
-5. Show the browser network request and explain the JWT header and API response.
-
-## Production considerations
-
-Before deploying, replace development defaults and review the following:
-
-- Store database credentials and JWT secrets in a secret manager.
-- Restrict CORS to known frontend origins.
-- Use HTTPS and secure, http-only cookies or another carefully designed token strategy.
-- Set a production JPA migration strategy instead of relying on `ddl-auto=update`.
-- Add automated tests, API documentation, monitoring, rate limiting, and backups.
-- Configure a production frontend server to serve the SPA fallback for client-side routes.
+Before deploying, replace all development defaults in [application.properties](backend/src/main/resources/application.properties), restrict allowed origins, configure TLS and use reviewed database migrations. Keep the demo profile disabled.

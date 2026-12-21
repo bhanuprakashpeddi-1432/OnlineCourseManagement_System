@@ -1,3 +1,4 @@
+import Cover from '../components/Cover';
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
@@ -65,15 +66,15 @@ const Dashboard = () => {
   const statsData = hasRole(['INSTRUCTOR', 'ADMIN'])
     ? [
         { icon: <IconBook />, label: 'My Courses', value: courses.length, cls: 'stat-icon--navy' },
-        { icon: <IconUsers />, label: 'Total Students', value: courses.reduce((a, c) => a + (c.enrollmentsCount || 0), 0), cls: 'stat-icon--terra' },
+        { icon: <IconUsers />, label: 'Enrollments', value: courses.reduce((a, c) => a + (c.enrollmentsCount || 0), 0), cls: 'stat-icon--terra' },
         { icon: <IconFileText />, label: 'Total Lessons', value: courses.reduce((a, c) => a + (c.lessonsCount || 0), 0), cls: 'stat-icon--sage' },
-        { icon: <IconAward />, label: 'Avg Rating', value: '4.8', cls: 'stat-icon--amber' },
+        { icon: <IconAward />, label: 'Active Courses', value: courses.filter(c => c.active).length, cls: 'stat-icon--amber' },
       ]
     : [
         { icon: <IconBook />, label: 'Enrolled Courses', value: courses.length, cls: 'stat-icon--navy' },
         { icon: <IconCheck />, label: 'Completed', value: courses.filter(c => c.completionPercentage === 100).length, cls: 'stat-icon--sage' },
         { icon: <IconClock />, label: 'In Progress', value: courses.filter(c => c.completionPercentage > 0 && c.completionPercentage < 100).length, cls: 'stat-icon--terra' },
-        { icon: <IconAward />, label: 'Certificates', value: courses.filter(c => c.completionPercentage === 100).length, cls: 'stat-icon--amber' },
+        { icon: <IconAward />, label: 'Total Lessons', value: courses.reduce((sum, c) => sum + c.lessonsCount, 0), cls: 'stat-icon--amber' },
       ];
 
   return (
@@ -156,6 +157,7 @@ const Dashboard = () => {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1.15rem' }}>
             {courses.map((course) => (
               <div key={course.id} className="card card--interactive course-card">
+                <Cover title={course.title} />
                 <div className="course-card-label">Course</div>
                 <div className="course-card-title">{course.title}</div>
                 <div className="course-card-desc">{course.description}</div>
@@ -178,7 +180,7 @@ const Dashboard = () => {
                   </div>
                   <span>{course.instructor ? `${course.instructor.firstName} ${course.instructor.lastName}` : 'Instructor'}</span>
                   {course.lessonsCount !== undefined && (
-                    <span style={{ marginLeft: 'auto' }}>{course.lessonsCount} lessons</span>
+                    <span style={{ marginLeft: 'auto' }}>{course.lessonsCount} {course.lessonsCount === 1 ? 'lesson' : 'lessons'}</span>
                   )}
                 </div>
 

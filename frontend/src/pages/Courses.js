@@ -3,10 +3,13 @@ import { Link } from 'react-router-dom';
 import { courseService } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 
-const Courses = () => {
+import Cover, { topic } from '../components/Cover';
+
+const Courses = ({ home }) => {
   const { currentUser, hasRole } = useAuth();
   const [courses, setCourses] = useState([]);
-  const [filtered, setFiltered] = useState([]);
+  const [category, setCategory] = useState('All courses');
+  const [sort, setSort] = useState('Most popular');
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -15,9 +18,9 @@ const Courses = () => {
   useEffect(() => {
     const fetchCourses = async () => {
       try {
-        const res = await courseService.getAllCourses();
+        const res = await (currentUser ? courseService.getAllCourses() : courseService.getPublicCourses());
         setCourses(res.data);
-        setFiltered(res.data);
+
       } catch (err) {
         setError('Failed to load courses. Please try again.');
       } finally {
@@ -25,20 +28,18 @@ const Courses = () => {
       }
     };
     fetchCourses();
-  }, []);
+  }, [currentUser]);
 
-  useEffect(() => {
-    if (!search.trim()) {
-      setFiltered(courses);
-    } else {
-      const q = search.toLowerCase();
-      setFiltered(courses.filter(c =>
-        c.title?.toLowerCase().includes(q) ||
-        c.description?.toLowerCase().includes(q) ||
-        `${c.instructor?.firstName || ''} ${c.instructor?.lastName || ''}`.toLowerCase().includes(q)
-      ));
-    }
-  }, [search, courses]);
+  const popular = [...courses].sort((a, b) => b.enrollmentsCount - a.enrollmentsCount || a.id - b.id);
+  const categories = ['All courses', ...new Set(popular.map(c => topic(c.title)))];
+  const query = search.trim().toLowerCase();
+  const filtered = popular.filter(c =>
+    (category === 'All courses' || category === topic(c.title)) &&
+    [c.title, c.description, topic(c.title), c.instructor?.firstName, c.instructor?.lastName]
+      .join(' ').toLowerCase().includes(query)
+  );
+  if (sort === 'Newest') filtered.sort((a, b) => b.id - a.id);
+  if (sort === 'Title A–Z') filtered.sort((a, b) => a.title.localeCompare(b.title));
 
   const handleEnroll = async (courseId) => {
     if (!currentUser) return;
@@ -57,47 +58,39 @@ const Courses = () => {
 
   return (
     <div className="slide-in">
-      {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
-        <div>
-          <h1 className="page-title">
-            Explore <span className="accent">Courses</span>
-          </h1>
-          <p className="page-subtitle">
-            {filtered.length} course{filtered.length !== 1 ? 's' : ''} available
-          </p>
-        </div>
-        <div style={{ display: 'flex', gap: '0.85rem', alignItems: 'center', flexWrap: 'wrap' }}>
-          <div className="search-wrap">
-            <span className="search-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-              </svg>
-            </span>
-            <input
-              type="text"
-              className="search-field"
-              placeholder="Search courses, instructors..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-          {hasRole(['INSTRUCTOR', 'ADMIN']) && (
-            <Link to="/create-course" className="btn btn-primary">
-              Create Course
-            </Link>
-          )}
-        </div>
+      <section className={home ? 'banner' : 'catalog-search'}>
+        {home && <><h1>Learn at<br />your pace.</h1>
+          <p>Bite-sized, expert-led courses for real-world skills.</p></>}
+        <form role="search" onSubmit={event => {
+          event.preventDefault();
+          document.getElementById('results').scrollIntoView();
+        }}>
+          <svg width="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <circle cx="10" cy="10" r="8"/><path d="m16 16 6 6"/>
+          </svg>
+          <input type="search" aria-label="Search courses" placeholder="Search for courses, topics, or skills..."
+            value={search} onChange={e => setSearch(e.target.value)} />
+          <button aria-label="Show results">→</button>
+        </form>
+      </section>
+      <div id="results">
+        {home ? <h2>Explore courses</h2> : <h1>Explore courses</h1>}
+        <select aria-label="Sort courses" value={sort} onChange={e => setSort(e.target.value)}>
+          {['Most popular','Newest','Title A–Z'].map(name =>
+            <option key={name} value={name}>Sort by: {name}</option>)}
+        </select>
       </div>
-
+      <div className="topics">
+        {categories.map(name => <button key={name} aria-pressed={name === category}
+          onClick={() => setCategory(name)}>{name}</button>)}
+      </div>
+      {error && <div role="alert" className="alert alert--error">{error}</div>}
       {loading ? (
         <div className="loading">
           <div className="loading-ring" />
           <p style={{ color: 'var(--text-muted)' }}>Loading courses...</p>
         </div>
-      ) : error ? (
-        <div className="alert alert--error">{error}</div>
-      ) : filtered.length === 0 ? (
+      ) : error && !courses.length ? null : filtered.length === 0 ? (
         <div className="empty-state">
           <div className="empty-state-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -115,14 +108,12 @@ const Courses = () => {
           )}
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1.15rem' }}>
+        <div className="shelf">
           {filtered.map((course) => {
             const isEnrolled = course.enrolled;
             return (
               <div key={course.id} className="card card--interactive course-card">
-                <div className={`course-card-label ${course.active ? 'course-card-label--active' : 'course-card-label--inactive'}`}>
-                  {course.active ? 'Active' : 'Inactive'}
-                </div>
+                <Cover title={course.title} />
                 <div className="course-card-title">{course.title}</div>
                 <div className="course-card-desc">{course.description}</div>
 
@@ -132,7 +123,7 @@ const Courses = () => {
                   </div>
                   <span>{course.instructor ? `${course.instructor.firstName} ${course.instructor.lastName}` : 'Instructor'}</span>
                   {course.lessonsCount !== undefined && (
-                    <span style={{ marginLeft: 'auto' }}>{course.lessonsCount} lessons</span>
+                    <span style={{ marginLeft: 'auto' }}>{course.lessonsCount} {course.lessonsCount === 1 ? 'lesson' : 'lessons'}</span>
                   )}
                 </div>
 

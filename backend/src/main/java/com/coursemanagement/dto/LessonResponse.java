@@ -16,7 +16,20 @@ public class LessonResponse {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
+    private boolean completed;
+
+    public boolean isCompleted() { return completed; }
+    public void setCompleted(boolean completed) { this.completed = completed; }
+
     public LessonResponse() {}
+
+    public LessonResponse(Lesson lesson, boolean preview) {
+        this(lesson);
+        if (preview) {
+            this.content = null;
+            this.videoUrl = null;
+        }
+    }
 
     public LessonResponse(Lesson lesson) {
         this.id = lesson.getId();

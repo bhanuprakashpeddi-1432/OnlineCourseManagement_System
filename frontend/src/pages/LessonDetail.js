@@ -18,6 +18,7 @@ const LessonDetail = () => {
     try {
       const response = await lessonService.getLessonById(id);
       setLesson(response.data);
+      setCompleted(response.data.completed);
       setError('');
     } catch (error) {
       console.error('Failed to fetch lesson details:', error);
